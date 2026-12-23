@@ -1,0 +1,212 @@
+{
+  "name": "Antonello Paolino",
+  "role": "Research Engineer",
+  "team": "Locomotion Team",
+  "organization": "Generative Bionics",
+  "organizationUrl": "https://gbionics.ai/",
+  "location": "Genoa, Liguria, Italy",
+  "email": "antonellop96@gmail.com",
+  "url": "https://antonellopaolino.github.io",
+  "updated": "2026-12-23",
+  "description": "Research engineer working on humanoid locomotion, reinforcement learning, and simulation at Generative Bionics. PhD in Industrial Engineering.",
+  "intro": "I develop learning-based locomotion policies and simulation tools for humanoid robots. My work connects reinforcement learning, physical simulation, and a background in aerodynamics.",
+  "summary": "Research engineer focused on humanoid locomotion, reinforcement learning, and simulation. Develops motion-transfer algorithms and AMP walking policies, and maintains robot models and simulation infrastructure at Generative Bionics. PhD in Industrial Engineering, with research on deep learning for aerodynamic prediction and control of flying humanoid robots.",
+  "links": [
+    { "label": "GitHub", "url": "https://github.com/antonellopaolino" },
+    { "label": "Google Scholar", "url": "https://scholar.google.com/citations?user=VakvDe4AAAAJ" },
+    { "label": "ORCID", "url": "https://orcid.org/0000-0003-4077-6420" }
+  ],
+  "focus": [
+    {
+      "number": "01",
+      "title": "Learning to walk",
+      "text": "Human-to-robot motion transfer and adversarial motion prior (AMP) policies for humanoid locomotion.",
+      "tags": ["Reinforcement learning", "Motion transfer"]
+    },
+    {
+      "number": "02",
+      "title": "Building the simulation",
+      "text": "Robot simulation models, deployment-code testing in simulation, and versioned RL training infrastructure.",
+      "tags": ["Isaac Lab / Isaac Sim", "MuJoCo"]
+    },
+    {
+      "number": "03",
+      "title": "Learning the aerodynamics",
+      "text": "Data-driven aerodynamic models for flying multibody robots, from CFD to real-time control.",
+      "tags": ["Deep learning", "Aerial humanoids"]
+    }
+  ],
+  "videos": [
+    {
+      "id": "PCnUUzM1OaU",
+      "title": "One base. Walking, running, simulation.",
+      "label": "GENE.01 / Digital twin & locomotion",
+      "description": "A shared robot platform across simulation, walking, and running."
+    },
+    {
+      "id": "aCFgwBAB5eI",
+      "title": "Learning across lower-body platforms.",
+      "label": "GENE.01 / Three-month update",
+      "description": "Reinforcement-learning locomotion on different GENE.01 lower-body platforms."
+    },
+    {
+      "id": "mGF142yepjc",
+      "title": "GENE.01 comes to life.",
+      "label": "GENE.01 / Six-month update",
+      "description": "The team's six-month progress update on the GENE.01 humanoid."
+    },
+    {
+      "id": "2eCPtoqozpg",
+      "title": "From the lab to the show floor.",
+      "label": "AMD Advancing AI / 2026",
+      "description": "Generative Bionics' public demonstration at AMD Advancing AI 2026."
+    }
+  ],
+  "experience": [
+    {
+      "role": "Research Engineer, Locomotion Team",
+      "organization": "Generative Bionics",
+      "url": "https://gbionics.ai/",
+      "dates": "Jan 2026 - Present",
+      "shortDates": "2026 - Present",
+      "location": "Genoa, Italy",
+      "summary": "Learning-based humanoid locomotion, motion transfer, and the simulation infrastructure that supports them.",
+      "bullets": [
+        "Co-author and co-maintainer of human-to-robot motion-transfer algorithms in the locomotion team led by Giulio Romualdi.",
+        "Contributed to AMP walking policies for lower-body platforms and GENE robots featured in public company demonstrations.",
+        "Maintain company robot simulation models and the infrastructure for testing robot deployment code in simulation.",
+        "Manage versioning of the internal RL training stack against Isaac Sim and Isaac Lab releases."
+      ]
+    },
+    {
+      "role": "Visiting Student Researcher",
+      "organization": "Stanford University",
+      "url": "https://me.stanford.edu/",
+      "dates": "Jan 2025 - Jun 2025",
+      "shortDates": "2025",
+      "location": "Stanford, CA, USA",
+      "summary": "Deep learning for surface aerodynamic prediction on iRonCub3, supervised by Prof. Gianluca Iaccarino.",
+      "bullets": [
+        "Investigated MLP, CNN, and graph neural network approaches for surface aerodynamic prediction on flying multibody robots, applied to iRonCub3.",
+        "Developed structured surface-mapping algorithms to enable CNN-based analysis in the Flow Physics and Computational Engineering group, supervised by Prof. Gianluca Iaccarino."
+      ]
+    },
+    {
+      "role": "Doctoral Researcher",
+      "organization": "Italian Institute of Technology",
+      "url": "https://www.iit.it/",
+      "dates": "Nov 2022 - Oct 2025",
+      "shortDates": "2022 - 2025",
+      "location": "Genoa, Italy",
+      "summary": "Aerodynamic modelling and control of flying humanoids in the Artificial and Mechanical Intelligence research line.",
+      "bullets": [
+        "Researched data-driven aerodynamic modelling and control for flying humanoids in the Artificial and Mechanical Intelligence research line.",
+        "Combined CFD, wind-tunnel experiments, and learning-based models; evaluated aerodynamic-aware control through simulation and robot balancing experiments."
+      ]
+    },
+    {
+      "role": "Research Fellow, iRonCub Project",
+      "organization": "Italian Institute of Technology",
+      "url": "https://www.iit.it/",
+      "dates": "May 2021 - Oct 2022",
+      "shortDates": "2021 - 2022",
+      "location": "Genoa, Italy",
+      "summary": "Aerodynamic research for the iRonCub flying humanoid project.",
+      "bullets": [
+        "Worked on aerial humanoid robotics in the Artificial and Mechanical Intelligence research line."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "PhD in Industrial Engineering",
+      "institution": "University of Naples Federico II",
+      "dates": "Nov 2022 - Feb 2026",
+      "detail": "Awarded February 2026. Research conducted at the Italian Institute of Technology.",
+      "thesis": "Deep Learning for Aerodynamics Modelling and Control of Flying Multi-body Robots",
+      "supervisors": "Prof. Renato Tognaccini, Dr. Daniele Pucci, Prof. Gianluca Iaccarino",
+      "url": "https://github.com/antonellopaolino/paolino-phd-thesis"
+    },
+    {
+      "degree": "MSc in Aerospace Engineering",
+      "institution": "University of Naples Federico II",
+      "dates": "Sep 2018 - Sep 2021",
+      "detail": "110/110 cum laude.",
+      "thesis": "Computational Fluid Dynamics study on Aerial Humanoid Robotics: Aerodynamic analysis of iRonCub robot in flight"
+    },
+    {
+      "degree": "BSc in Aerospace Engineering",
+      "institution": "University of Naples Federico II",
+      "dates": "Sep 2015 - Sep 2018",
+      "detail": "110/110.",
+      "thesis": "TOMO-PIV analysis of circular and chevron impinging jets"
+    }
+  ],
+  "thesis": {
+    "title": "Deep Learning for Aerodynamics Modelling and Control of Flying Multi-body Robots",
+    "url": "https://github.com/antonellopaolino/paolino-phd-thesis",
+    "pdf": "https://github.com/antonellopaolino/paolino-phd-thesis/blob/main/main.pdf",
+    "description": "From wind-tunnel measurements and CFD to learned aerodynamic forces and surface predictions. My doctoral work explores how data-driven models can support the control of flying humanoid robots.",
+    "topics": ["CFD & wind-tunnel validation", "Aerodynamic-aware control", "MLP, CNN & graph neural networks"]
+  },
+  "publications": [
+    {
+      "title": "Learning aerodynamics for the control of flying humanoid robots",
+      "authors": ["Antonello Paolino", "Gabriele Nava", "Fabio Di Natale", "Fabio Bergonti", "Punith Reddy Vanteddu", "Donato Grassi", "Luca Riccobene", "Alex Zanotti", "Renato Tognaccini", "Gianluca Iaccarino", "Daniele Pucci"],
+      "venue": "Communications Engineering",
+      "detail": "4, Article 111",
+      "year": 2025,
+      "type": "Journal article",
+      "doi": "10.1038/s44172-025-00447-w",
+      "url": "https://doi.org/10.1038/s44172-025-00447-w"
+    },
+    {
+      "title": "iRonCub 3: The Jet-Powered Flying Humanoid Robot",
+      "authors": ["Davide Gorbani", "Hosameldin Awadalla Omer Mohamed", "Giuseppe L'Erario", "Gabriele Nava", "Punith Reddy Vanteddu", "Shabarish Purushothaman Pillai", "Antonello Paolino", "Fabio Bergonti", "Saverio Taliani", "Alessandro Croci", "Nicholas James Tremaroli", "Silvio Traversaro", "Bruno Vittorio Trombetta", "Daniele Pucci"],
+      "venue": "arXiv",
+      "detail": "2506.01125",
+      "year": 2025,
+      "type": "Preprint",
+      "doi": "10.48550/arXiv.2506.01125",
+      "url": "https://arxiv.org/abs/2506.01125"
+    },
+    {
+      "title": "From CAD to URDF: Co-Design of a Jet-Powered Humanoid Robot Including CAD Geometry",
+      "authors": ["Punith Reddy Vanteddu", "Gabriele Nava", "Fabio Bergonti", "Giuseppe L'Erario", "Antonello Paolino", "Daniele Pucci"],
+      "venue": "IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)",
+      "detail": "pp. 11325-11331",
+      "year": 2024,
+      "type": "Conference paper",
+      "doi": "10.1109/IROS58592.2024.10802023",
+      "url": "https://doi.org/10.1109/IROS58592.2024.10802023"
+    },
+    {
+      "title": "Co-Design Optimisation of Morphing Topology and Control of Winged Drones",
+      "authors": ["Fabio Bergonti", "Gabriele Nava", "Valentin W\u00fcest", "Antonello Paolino", "Giuseppe L'Erario", "Daniele Pucci", "Dario Floreano"],
+      "venue": "IEEE International Conference on Robotics and Automation (ICRA)",
+      "detail": "pp. 8679-8685",
+      "year": 2024,
+      "type": "Conference paper",
+      "doi": "10.1109/ICRA57147.2024.10611506",
+      "url": "https://doi.org/10.1109/ICRA57147.2024.10611506"
+    },
+    {
+      "title": "Centroidal Aerodynamic Modeling and Control of Flying Multibody Robots",
+      "authors": ["Tong Hui", "Antonello Paolino", "Gabriele Nava", "Giuseppe L'Erario", "Fabio Di Natale", "Fabio Bergonti", "Francesco Braghin", "Daniele Pucci"],
+      "venue": "IEEE International Conference on Robotics and Automation (ICRA)",
+      "detail": "pp. 2017-2023",
+      "year": 2022,
+      "type": "Conference paper",
+      "doi": "10.1109/ICRA46639.2022.9812147",
+      "url": "https://doi.org/10.1109/ICRA46639.2022.9812147"
+    }
+  ],
+  "skills": [
+    { "category": "Programming", "items": "Python, C++, MATLAB, LaTeX" },
+    { "category": "Learning & control", "items": "Reinforcement learning, humanoid locomotion, adversarial motion priors, human-to-robot motion transfer, PyTorch, TensorFlow" },
+    { "category": "Robotics & simulation", "items": "Isaac Lab, Isaac Sim, MuJoCo, Gazebo, Simulink" },
+    { "category": "Aerodynamics & CFD", "items": "ANSYS Fluent, pyFluent, FluidX3D, XFOIL, AVL" },
+    { "category": "Engineering tools", "items": "CATIA V5, PTC Creo, ANSYS SpaceClaim, ANSYS Mechanical, Nastran" }
+  ],
+  "languages": "Italian: native. English: intermediate."
+}

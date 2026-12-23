@@ -1,0 +1,21 @@
+{
+  "name": "antonello-paolino-website",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Personal website and printable CV for Antonello Paolino",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "build:html": "node scripts/build.mjs",
+    "build": "npm run build:html && node scripts/pdf.mjs",
+    "preview": "node scripts/serve.mjs",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "pdfjs-dist": "6.5.438",
+    "sirv": "3.0.2"
+  }
+}

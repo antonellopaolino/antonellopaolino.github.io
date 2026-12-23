@@ -25,7 +25,7 @@ test('home and CV have working internal links and load without browser errors', 
   expect(errors).toEqual([]);
 });
 
-test('layout fits narrow mobile, tablet, desktop, and enlarged text', async ({ page }) => {
+test('responsive layout fits the viewport and keeps the portrait square', async ({ page }) => {
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     for (const route of ['/', '/cv/']) {
@@ -34,6 +34,11 @@ test('layout fits narrow mobile, tablet, desktop, and enlarged text', async ({ p
       expect(overflow, `${route} at ${width}px`).toBeLessThanOrEqual(1);
       const navigationOverflow = await page.locator('nav').evaluate((element) => element.scrollWidth - element.clientWidth);
       expect(navigationOverflow, `Navigation on ${route} at ${width}px`).toBeLessThanOrEqual(1);
+      if (route === '/') {
+        const portrait = await page.locator('.portrait-frame').boundingBox();
+        expect(portrait).not.toBeNull();
+        expect(Math.abs(portrait.width - portrait.height), `Portrait at ${width}px`).toBeLessThanOrEqual(1);
+      }
     }
   }
   await page.goto('/');

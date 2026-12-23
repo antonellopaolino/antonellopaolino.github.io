@@ -56,9 +56,8 @@ nav .nav-cv { padding: 6px 15px; color: var(--green); border: 1px solid var(--li
 .social-links a { color: var(--muted); text-decoration: none; }
 .social-links a:hover { text-decoration: underline; }
 .portrait { align-self: center; }
-.portrait-frame { padding: 12px; background: #e5ebe2; border-radius: 120px 120px 12px 12px; position: relative; }
-.portrait-frame::before { content: ""; position: absolute; width: 44px; height: 44px; border: 1px solid var(--accent); border-radius: 50%; bottom: -16px; right: 32px; z-index: 1; }
-.portrait-frame img { width: 100%; border-radius: 110px 110px 5px 5px; aspect-ratio: 376 / 445; object-fit: cover; }
+.portrait-frame { border-radius: 24px; overflow: hidden; }
+.portrait-frame img { width: 100%; aspect-ratio: 1; object-fit: cover; }
 .portrait figcaption { display: flex; justify-content: space-between; gap: 15px; margin-top: 22px; font-size: 0.75rem; line-height: 1.5; color: var(--muted); }
 .portrait-mark { font-family: Consolas, monospace; font-size: 0.65rem; padding-top: 4px; white-space: nowrap; }
 .focus-strip { background: var(--wash); border-block: 1px solid var(--line); }

@@ -7,14 +7,15 @@
   "location": "Genoa, Liguria, Italy",
   "email": "antonellop96@gmail.com",
   "url": "https://antonellopaolino.github.io",
-  "updated": "2026-12-23",
+  "updated": "2026-12-25",
   "description": "Research engineer working on humanoid locomotion, reinforcement learning, and simulation at Generative Bionics. PhD in Industrial Engineering.",
   "intro": "I develop learning-based locomotion policies and simulation tools for humanoid robots. My work connects reinforcement learning, physical simulation, and a background in aerodynamics.",
   "summary": "Research engineer focused on humanoid locomotion, reinforcement learning, and simulation. Develops motion-transfer algorithms and AMP walking policies, and maintains robot models and simulation infrastructure at Generative Bionics. PhD in Industrial Engineering, with research on deep learning for aerodynamic prediction and control of flying humanoid robots.",
   "links": [
     { "label": "GitHub", "url": "https://github.com/antonellopaolino" },
     { "label": "Google Scholar", "url": "https://scholar.google.com/citations?user=VakvDe4AAAAJ" },
-    { "label": "ORCID", "url": "https://orcid.org/0000-0003-4077-6420" }
+    { "label": "ORCID", "url": "https://orcid.org/0000-0003-4077-6420" },
+    { "label": "LinkedIn", "url": "https://www.linkedin.com/in/antonello-paolino-b71928177" }
   ],
   "focus": [
     {
@@ -147,9 +148,71 @@
     "url": "https://github.com/antonellopaolino/paolino-phd-thesis",
     "pdf": "https://github.com/antonellopaolino/paolino-phd-thesis/blob/main/main.pdf",
     "description": "From wind-tunnel measurements and CFD to learned aerodynamic forces and surface predictions. My doctoral work explores how data-driven models can support the control of flying humanoid robots.",
-    "topics": ["CFD & wind-tunnel validation", "Aerodynamic-aware control", "MLP, CNN & graph neural networks"]
+    "topics": ["CFD & wind-tunnel validation", "Aerodynamic-aware control", "Deep Learning", "Convolutional Autoencoders", "Graph Neural Networks"],
+    "figures": [
+      {
+        "number": "5.11(a)",
+        "image": "/assets/aerodynamics.png",
+        "width": 1365,
+        "height": 1092,
+        "alt": "Surface pressure on iRonCub in a forward-leaning flight configuration",
+        "caption": "Surface pressure from RANS CFD with the SST k-omega turbulence model, in the flight30 configuration at a 45-degree angle of attack.",
+        "source": "https://github.com/antonellopaolino/paolino-phd-thesis/blob/main/chapters/contributions/cfd-sim-and-wind-tunnel-exp/images/robot-press-iso-crop.png"
+      },
+      {
+        "number": "5.12(a)",
+        "image": "/assets/research/lbm-simulation-poster.png",
+        "animation": "/assets/research/lbm-simulation.gif",
+        "animationDuration": 21.1,
+        "width": 600,
+        "height": 338,
+        "alt": "Q-criterion isosurfaces showing vortical flow around iRonCub in a wind-tunnel simulation",
+        "caption": "Q-criterion isosurfaces from a lattice Boltzmann simulation of iRonCub in the wind-tunnel hovering configuration.",
+        "source": "https://github.com/antonellopaolino/paolino-phd-thesis#readme"
+      },
+      {
+        "number": "7.1",
+        "image": "/assets/research/aerodynamic-flight-poster.png",
+        "animation": "/assets/research/aerodynamic-flight.gif",
+        "animationDuration": 15.03,
+        "width": 560,
+        "height": 316,
+        "alt": "iDynTree visualization of iRonCub flying with thrust vectors and distributed aerodynamic forces",
+        "caption": "Whole-body aerodynamic flight simulation in iDynTree, showing thrust vectors and distributed aerodynamic forces during hovering. Playback at 4x speed.",
+        "source": "https://github.com/antonellopaolino/paolino-phd-thesis#readme"
+      },
+      {
+        "number": "8.3",
+        "image": "/assets/research/mk3-data-sample.png",
+        "width": 828,
+        "height": 1034,
+        "alt": "Pressure-colored point cloud of the iRonCub-Mk3 robot",
+        "caption": "Pressure-colored point cloud from the iRonCub-Mk3 aerodynamic dataset generated with ANSYS Fluent.",
+        "source": "https://github.com/antonellopaolino/paolino-phd-thesis/blob/main/chapters/contributions/learning-aerodynamics/images/mk3-data-sample.png"
+      },
+      {
+        "number": "8.17",
+        "image": "/assets/research/gcn-architecture.png",
+        "width": 1056,
+        "height": 297,
+        "alt": "Graph convolutional network diagram: input features pass through an encoding MLP, graph convolutional layers, and a decoding MLP to produce predictions",
+        "caption": "Graph convolutional layers between an encoding MLP and a decoding MLP for surface aerodynamic prediction.",
+        "source": "https://github.com/antonellopaolino/paolino-phd-thesis/blob/main/chapters/contributions/learning-aerodynamics/images/gcn-arch.tikz"
+      }
+    ]
   },
   "publications": [
+    {
+      "title": "Robust by Co-Design: CAD-to-Control Evolutionary Optimization of Jet-Powered Humanoids",
+      "authors": ["Punith Reddy Vanteddu", "Davide Gorbani", "Antonello Paolino", "Giuseppe L'Erario", "Hosameldin Awadalla Omer Mohamed", "Fabio Bergonti", "Daniele Pucci"],
+      "venue": "IEEE Robotics and Automation Letters",
+      "detail": "11(7), pp. 7796-7803",
+      "year": 2026,
+      "type": "Journal article",
+      "selected": false,
+      "doi": "10.1109/LRA.2026.3692069",
+      "url": "https://doi.org/10.1109/LRA.2026.3692069"
+    },
     {
       "title": "Learning aerodynamics for the control of flying humanoid robots",
       "authors": ["Antonello Paolino", "Gabriele Nava", "Fabio Di Natale", "Fabio Bergonti", "Punith Reddy Vanteddu", "Donato Grassi", "Luca Riccobene", "Alex Zanotti", "Renato Tognaccini", "Gianluca Iaccarino", "Daniele Pucci"],
@@ -157,6 +220,7 @@
       "detail": "4, Article 111",
       "year": 2025,
       "type": "Journal article",
+      "selected": true,
       "doi": "10.1038/s44172-025-00447-w",
       "url": "https://doi.org/10.1038/s44172-025-00447-w"
     },
@@ -167,6 +231,7 @@
       "detail": "2506.01125",
       "year": 2025,
       "type": "Preprint",
+      "selected": true,
       "doi": "10.48550/arXiv.2506.01125",
       "url": "https://arxiv.org/abs/2506.01125"
     },
@@ -177,6 +242,7 @@
       "detail": "pp. 11325-11331",
       "year": 2024,
       "type": "Conference paper",
+      "selected": true,
       "doi": "10.1109/IROS58592.2024.10802023",
       "url": "https://doi.org/10.1109/IROS58592.2024.10802023"
     },
@@ -187,6 +253,7 @@
       "detail": "pp. 8679-8685",
       "year": 2024,
       "type": "Conference paper",
+      "selected": true,
       "doi": "10.1109/ICRA57147.2024.10611506",
       "url": "https://doi.org/10.1109/ICRA57147.2024.10611506"
     },
@@ -197,8 +264,37 @@
       "detail": "pp. 2017-2023",
       "year": 2022,
       "type": "Conference paper",
+      "selected": true,
       "doi": "10.1109/ICRA46639.2022.9812147",
       "url": "https://doi.org/10.1109/ICRA46639.2022.9812147"
+    },
+    {
+      "title": "AutoEncoders for the Aerodynamics of Flying Humanoid Robots",
+      "authors": ["Antonello Paolino", "E. Saetta", "Giuseppe L'Erario", "Renato Tognaccini", "Gianluca Iaccarino", "Daniele Pucci"],
+      "venue": "TFSA Conference 2025",
+      "year": 2025,
+      "type": "Poster",
+      "selected": false,
+      "url": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=VakvDe4AAAAJ&citation_for_view=VakvDe4AAAAJ:YsMSGLbcyi4C"
+    },
+    {
+      "title": "Mapping CFD Simulations to ML Convolutions",
+      "authors": ["E. Saetta", "Antonello Paolino", "Renato Tognaccini", "Daniele Pucci", "Gianluca Iaccarino"],
+      "venue": "SIMAI 2025 - Italian Society for Applied and Industrial Mathematics",
+      "year": 2025,
+      "type": "Conference abstract",
+      "selected": false,
+      "url": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=VakvDe4AAAAJ&citation_for_view=VakvDe4AAAAJ:W7OEmFMy1HYC"
+    }
+  ],
+  "recognition": [
+    {
+      "title": "Finalist - IEEE ICRA Best Paper Award on Unmanned Aerial Vehicles",
+      "date": "May 2024",
+      "event": "ICRA 2024, Yokohama, Japan",
+      "paper": "Co-Design Optimisation of Morphing Topology and Control of Winged Drones",
+      "paperUrl": "https://doi.org/10.1109/ICRA57147.2024.10611506",
+      "source": "https://ewh.ieee.org/soc/ras/conf/fullysponsored/icra/icra%202024/awards-and-finalists/index.html"
     }
   ],
   "skills": [
@@ -208,5 +304,5 @@
     { "category": "Aerodynamics & CFD", "items": "ANSYS Fluent, pyFluent, FluidX3D, XFOIL, AVL" },
     { "category": "Engineering tools", "items": "CATIA V5, PTC Creo, ANSYS SpaceClaim, ANSYS Mechanical, Nastran" }
   ],
-  "languages": "Italian: native. English: intermediate."
+  "languages": "Italian: native. English: professional working proficiency."
 }

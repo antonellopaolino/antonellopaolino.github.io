@@ -18,9 +18,16 @@ npm test
 npm run preview
 ```
 
-Open <http://127.0.0.1:4173>. The CV is at `/cv/`; its downloadable PDF is
-`/assets/Antonello_Paolino_CV.pdf`. The source PDF supplied for this work is
-not modified or copied into the site.
+Open <http://127.0.0.1:4173>. The site includes:
+
+- `/`: research and project highlights.
+- `/curriculum/`: detailed experience, education, recognition, skills, and languages.
+- `/publications/`: journal articles, conference papers, preprints, posters, abstracts, and thesis.
+- `/cv/`: the print-friendly CV, with its PDF at `/assets/Antonello_Paolino_CV.pdf`.
+
+The new page routes also resolve without the trailing slash; canonical URLs use
+the directory form, as on GitHub Pages. The original PDF supplied for this work
+is not modified or copied into the site.
 
 `npm run build:html` regenerates just the HTML/assets. Run the full build after
 content edits to keep the downloadable PDF in sync. `dist/` is generated and
@@ -30,9 +37,11 @@ localhost port; tests use 4175.
 ## Editing
 
 - [data/profile.json](data/profile.json): shared biography, roles, education,
-  publications, links, and skills for the website and CV.
-- [scripts/build.mjs](scripts/build.mjs): HTML templates, metadata, sitemap.
+  recognition, publications, links, and skills for the website and CV.
+- [scripts/build.mjs](scripts/build.mjs): shared header/footer, page templates,
+  metadata, and sitemap.
 - [assets/site.css](assets/site.css): responsive website layout.
+- [assets/site.js](assets/site.js): mobile navigation, slideshow behavior, and CV printing.
 - [assets/cv.css](assets/cv.css): screen and A4 print layout.
 - [scripts/pdf.mjs](scripts/pdf.mjs): reproducible Chromium PDF generation.
 
@@ -48,6 +57,79 @@ change the template or print stylesheet and rebuild; to edit its wording,
 change the JSON. Browser printing also works without build tooling once the
 site is built.
 
+### Header navigation
+
+The compact header contains only Home, Experience, and Publications, alongside
+the AP monogram and profile icons. Experience opens `/curriculum/`; Publications
+opens `/publications/`. Home returns to the homepage from other pages, or to its
+top when already there. The current page is marked with `aria-current`.
+Download and print-friendly CV links remain in the content and footer, not the
+top menu. The GitHub, Google Scholar, and LinkedIn icons reuse the URLs in
+`links` in [data/profile.json](data/profile.json). The LinkedIn URL was supplied
+by the owner.
+
+At widths of 1000 pixels or less, the menu collapses into a keyboard-accessible
+toggle. It closes after selecting a link, clicking outside, or pressing Escape.
+Without JavaScript, the menu remains visible and the mobile header is not sticky,
+so it does not cover section destinations.
+
+The three locally served SVG icons are unmodified
+[Font Awesome Free 6.7.2](https://github.com/FortAwesome/Font-Awesome/tree/6.7.2)
+icons by Fonticons, Inc., licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Attribution comments are retained; see [the included license](assets/icons/LICENSE.txt).
+No icon font, external script, or additional package is required.
+
+### Curriculum and publications
+
+The dedicated pages reuse the same profile data, header, and footer as the
+homepage. Publication records require an explicit `selected` boolean: selected
+entries appear on the homepage and in the concise CV, while the publications
+page includes every record, grouped by type. The existing five-paper CV selection
+is retained; the newer journal paper, poster, and abstract are on the full page.
+Optional page/volume details and DOIs are omitted when unavailable rather than
+invented. Posters and abstracts link to their Scholar records, not a purported
+full paper. The list is maintained locally, not automatically synced from Scholar.
+
+The curriculum contains the complete confirmed role descriptions, degrees,
+thesis supervisors, ICRA finalist recognition, skills, and language proficiency.
+It does not infer awards, service roles, or who presented a co-authored poster.
+English proficiency is shared with the print-friendly CV and PDF.
+
+### Research gallery
+
+Edit `thesis.figures` in [data/profile.json](data/profile.json) to set the gallery
+order, captions, accessible descriptions, source references, and image dimensions.
+Captions show only descriptive text, without figure-number headings or separate
+GIF links. Select an image to open its full-size still or animation; figure
+numbers remain in accessible navigation labels and source metadata.
+An optional `animation` points to a local GIF; `image` is its static first-frame
+poster and `animationDuration` is the full GIF duration in seconds. The build
+rejects animations without a positive duration. Put new media in
+[assets/research](assets/research/).
+
+The slideshow uses native horizontal scrolling and CSS scroll snapping, with
+the scrollbar hidden. Click or drag across the dots to choose a figure, swipe
+on mobile, or scroll vertically/horizontally over an image. Wheel gestures are
+rate-limited; scrolling beyond the first/last image returns control to the page.
+Arrow Left/Right and Home/End work when the image track has keyboard focus.
+Without JavaScript, native swiping and full-size image/GIF links remain usable.
+
+Still figures advance after 8 seconds (`stillInterval` in
+[assets/site.js](assets/site.js)); animated figures get at least one full GIF
+cycle after loading and settling into view. The sequence wraps back to the
+first figure. Hovering, keyboard focus, dragging, or swiping suspends automatic
+slide changes; resuming or manually navigating starts a fresh interval. Automatic
+changes are not announced to screen readers.
+
+Only the active GIF loads and loops automatically; there are no play/pause
+buttons. Leaving its slide restores the poster. When less than half the image
+track is visible or the browser tab is hidden, both slide rotation and GIF
+playback stop. Reduced-motion preferences disable automatic rotation, GIF
+playback, and smooth scrolling; dots, gestures, keyboard navigation, and linked
+full-size images still work. A failed GIF shows a visible error and its poster; revisiting
+the figure retries the animation.
+
 ## Deployment (requires owner approval)
 
 Local implementation does **not** publish anything. To publish after review:
@@ -56,7 +138,7 @@ Local implementation does **not** publish anything. To publish after review:
    to **GitHub Actions** (it was previously set to deploy `main` at `/`).
 2. Commit and push the approved source changes to `main`.
 3. Confirm the **Build and deploy personal website** workflow passes and verify
-   the homepage, `/cv/`, and PDF on the public domain.
+   the homepage, `/curriculum/`, `/publications/`, `/cv/`, and PDF on the public domain.
 
 The workflow builds and tests pull requests without deploying them. On `main`,
 it deploys only the generated `dist/` artifact, never source files or dependencies.
@@ -80,6 +162,20 @@ Content reviewed with Antonello on 23 December 2026:
   against Crossref DOI metadata and [arXiv](https://arxiv.org/abs/2506.01125).
   The incorrect "2022" in the original IROS 2024 citation is corrected.
   iRonCub 3 remains explicitly labelled a preprint.
+- On 25 December 2026, the full publications page was expanded using the owner's
+  Scholar profile. The 2026 RA-L article *Robust by Co-Design: CAD-to-Control
+  Evolutionary Optimization of Jet-Powered Humanoids* was verified against
+  [publisher-deposited Crossref metadata](https://api.crossref.org/works/10.1109/LRA.2026.3692069):
+  volume 11, issue 7, pages 7796-7803, with Antonello as a co-author.
+- The owner confirmed that *AutoEncoders for the Aerodynamics of Flying Humanoid
+  Robots* (TFSA 2025) is a poster and *Mapping CFD Simulations to ML Convolutions*
+  (SIMAI 2025) is an abstract. Titles and author order come from Scholar.
+  E. Saetta's published initial is retained because the full name was not
+  confirmed. No claim is made that Antonello presented either contribution.
+- The owner's ICRA 2024 UAV best-paper finalist recognition was independently
+  verified against the [official IEEE awards archive](https://ewh.ieee.org/soc/ras/conf/fullysponsored/icra/icra%202024/awards-and-finalists/index.html).
+  It is attributed to the co-authored winged-drone paper and identified as a
+  finalist result, not an award win.
 - [Google Scholar](https://scholar.google.com/citations?user=VakvDe4AAAAJ) and
   [ORCID](https://orcid.org/0000-0003-4077-6420) identify the public research profiles.
 - Four Generative Bionics YouTube videos were supplied by the owner. Thumbnails
@@ -91,11 +187,32 @@ Content reviewed with Antonello on 23 December 2026:
   The CFD illustration is from the owner's
   [thesis research figure](https://github.com/antonellopaolino/paolino-phd-thesis/blob/main/chapters/contributions/cfd-sim-and-wind-tunnel-exp/images/robot-press-iso-crop.png).
   It is attributed on the page; no third-party website design assets are copied.
-- Both video attachment URLs in the thesis README returned HTTP 404 during
-  preparation. They are deliberately not embedded; the thesis and source are
-  linked instead. Replace them with working, approved media before adding video.
+- On 24 December 2026, the owner selected Figures 5.11(a), 5.12(a), 7.1, 8.3,
+  and 8.17 for the research gallery. Captions and numbering were verified against
+  thesis PDF pages 141, 142, 163, 185, and 205 respectively:
+  - 5.11(a): the existing surface-pressure CFD illustration.
+  - 5.12(a): `lbm-sim.mp4` from the thesis README, converted to a 600-pixel-wide,
+    10 fps GIF (96-color palette), preserving its 21.1-second duration.
+  - 7.1: `aero-flight-sim.mp4` from the README, converted to a 560-pixel-wide,
+    8 fps GIF (64-color palette), then sped up 4x by retiming without re-encoding
+    (`-itsscale 0.25 -c:v copy -loop 0 -final_delay 3` in FFmpeg). All 481 decoded
+    frames are pixel-identical to the original GIF; its duration is now 15.03
+    seconds instead of 60.13, within GIF's hundredth-of-a-second timing precision.
+    The caption labels the speed-up and the slideshow interval matches it.
+  - 8.3: the original `mk3-data-sample.png` from the thesis repository.
+  - 8.17: a 3x raster crop of the GCN architecture diagram on PDF page 205
+    (page coordinates x=52, y=450, width=352, height=99 points, measured from
+    the top-left), matching the thesis's `gcn-arch.tikz`.
+- Both README attachment links return 404 through an unauthenticated direct
+  request. The source videos were retrieved using authorized GitHub access;
+  the website serves local derivatives, not expiring signed URLs. Each GIF is
+  under 10 MB and is only loaded when active and visible (or explicitly opened).
+  Their static posters are first
+  frames extracted from the converted GIFs. FFmpeg was used for this one-time
+  conversion; it is not required to build or deploy the website.
 
 No home address, telephone number, citation counts, inferred awards, or
-unconfirmed employment achievements are published. The English level is retained
-from the original CV and can be updated by the owner. The CV omits general
+unconfirmed employment achievements are published. English is listed as
+professional working proficiency, as confirmed by the owner on 25 December 2026.
+The CV omits general
 office software, travel lists, and sports to prioritize research-engineering work.

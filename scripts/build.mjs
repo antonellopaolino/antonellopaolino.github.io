@@ -5,6 +5,17 @@ import path from 'node:path';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const output = path.join(root, 'dist');
 const p = JSON.parse(await readFile(path.join(root, 'data', 'profile.json'), 'utf8'));
+for (const figure of p.thesis.figures) {
+  if (figure.animation && (!Number.isFinite(figure.animationDuration) || figure.animationDuration <= 0)) {
+    throw new Error(`Figure ${figure.number} needs a positive animationDuration in seconds.`);
+  }
+}
+for (const publication of p.publications) {
+  if (typeof publication.selected !== 'boolean') {
+    throw new Error(`Publication "${publication.title}" needs an explicit selected flag.`);
+  }
+}
+const selectedPublications = p.publications.filter((publication) => publication.selected);
 const escape = (value) => String(value).replace(/[&<>"']/g, (char) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 }[char]));
@@ -14,6 +25,11 @@ const authors = (publication) => publication.authors.map((name) =>
   name === p.name ? `<strong>${escape(name)}</strong>` : escape(name)).join(', ');
 const tags = (items) => `<ul class="tags">${items.map((item) => `<li>${escape(item)}</li>`).join('')}</ul>`;
 const pdfPath = '/assets/Antonello_Paolino_CV.pdf';
+const profileIcons = {
+  GitHub: 'github.svg',
+  'Google Scholar': 'scholar.svg',
+  LinkedIn: 'linkedin.svg',
+};
 const sectionHeading = (number, label, title, aside = '') => `
   <div class="section-heading">
     <div><p class="eyebrow">${number} / ${label}</p><h2>${title}</h2></div>
@@ -43,17 +59,56 @@ function head(title, pathname, stylesheet, description = p.description) {
 </head>`;
 }
 
-function publicationList(cv = false) {
-  return `<ol class="${cv ? 'cv-publications' : 'publications'}">${p.publications.map((item) => `
+function publicationList(cv = false, publications = selectedPublications) {
+  return `<ol class="${cv ? 'cv-publications' : 'publications'}">${publications.map((item) => {
+    const record = item.type === 'Poster' || item.type === 'Conference abstract';
+    const label = record ? 'View record \u2197' : item.type === 'Preprint' ? 'Read preprint \u2197' : 'Read paper \u2197';
+    return `
     <li>
       ${cv ? '' : `<div class="publication-year">${item.year}<span>${escape(item.type)}</span></div>`}
       <div>
         <h3>${link(item.url, item.title)}</h3>
         <p class="authors">${authors(item)}</p>
-        <p class="venue">${escape(item.venue)} &middot; ${item.year} &middot; ${escape(item.detail)}${cv && item.type === 'Preprint' ? ' &middot; Preprint' : ''}</p>
-        ${cv ? `<p class="doi">${link(item.url, `DOI: ${item.doi}`)}</p>` : link(item.url, item.type === 'Preprint' ? 'Read preprint \u2197' : 'Read paper \u2197', 'text-link')}
+        <p class="venue">${escape(item.venue)} &middot; ${item.year}${item.detail ? ` &middot; ${escape(item.detail)}` : ''}${cv && item.type === 'Preprint' ? ' &middot; Preprint' : ''}</p>
+        ${cv ? `<p class="doi">${link(item.url, item.doi ? `DOI: ${item.doi}` : 'Publication record')}</p>` : link(item.url, label, 'text-link')}
       </div>
-    </li>`).join('')}</ol>`;
+    </li>`;
+  }).join('')}</ol>`;
+}
+
+function siteHeader(currentPage) {
+  const homeUrl = currentPage === '/' ? '#top' : '/';
+  const navigation = [
+    { page: '/', url: homeUrl, label: 'Home' },
+    { page: '/curriculum/', url: '/curriculum/', label: 'Experience' },
+    { page: '/publications/', url: '/publications/', label: 'Publications' },
+  ];
+  return `
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="wordmark" href="${homeUrl}" aria-label="${escape(p.name)}, home"><span class="monogram" aria-hidden="true">AP</span><span class="wordmark-name">${escape(p.name)}</span></a>
+      <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="header-menu" hidden><span class="menu-toggle-icon" aria-hidden="true"></span></button>
+      <div class="header-menu" id="header-menu">
+        <nav aria-label="Main navigation">
+          ${navigation.map((item) => `<a href="${item.url}"${item.page === currentPage ? ' aria-current="page"' : ''}>${item.label}</a>`).join('')}
+        </nav>
+        <div class="header-socials" role="group" aria-label="Profile links">
+          ${p.links.filter((item) => Object.hasOwn(profileIcons, item.label)).map((item) => `<a href="${escape(item.url)}" aria-label="${escape(item.label)}" title="${escape(item.label)}"><img src="/assets/icons/${profileIcons[item.label]}" alt="" width="20" height="20"></a>`).join('')}
+        </div>
+      </div>
+    </div>
+  </header>`;
+}
+
+function siteFooter() {
+  return `
+  <footer id="contact" class="site-footer">
+    <div class="container">
+      <div class="footer-main"><div><p class="eyebrow">Get in touch</p><h2>Let's talk robotics.</h2><p>Humanoid locomotion, simulation, and learning.</p>${link(`mailto:${p.email}`, p.email, 'contact-email')}</div><div class="footer-links">${p.links.map((item) => link(item.url, `${item.label} \u2197`)).join('')}${link('/cv/', 'Curriculum vitae \u2197')}</div></div>
+      <div class="footer-bottom"><span>&copy; ${p.updated.slice(0, 4)} ${escape(p.name)}</span><span>${escape(p.location)}</span><a href="#main">Back to top &uarr;</a></div>
+    </div>
+  </footer>`;
 }
 
 const structuredData = {
@@ -69,16 +124,8 @@ const structuredData = {
 };
 
 const home = `${head(`${p.name} | Humanoid Locomotion & Robotics`, '/', 'site.css')}
-<body>
-  <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="wordmark" href="/" aria-label="Antonello Paolino, home"><span class="monogram" aria-hidden="true">ap.</span> Antonello Paolino</a>
-      <nav aria-label="Main navigation">
-        <a href="#work">Work</a><a href="#research">Research</a><a href="#experience">Experience</a><a href="#publications">Publications</a><a href="/cv/" class="nav-cv">CV <span aria-hidden="true">&nearr;</span></a>
-      </nav>
-    </div>
-  </header>
+<body id="top">
+  ${siteHeader('/')}
   <main id="main">
     <section class="hero container" aria-labelledby="hero-title">
       <div class="hero-copy">
@@ -122,14 +169,29 @@ const home = `${head(`${p.name} | Humanoid Locomotion & Robotics`, '/', 'site.cs
           ${tags(p.thesis.topics)}
           <div class="actions">${link(p.thesis.pdf, 'Read the thesis \u2197', 'button button-light')}${link(p.thesis.url, 'Explore the source \u2197', 'light-link')}</div>
         </div>
-        <figure class="research-figure">
-          <img src="/assets/aerodynamics.png" alt="CFD surface-pressure visualization of the iRonCub humanoid robot" width="900" height="700" loading="lazy">
-          <figcaption>iRonCub aerodynamic analysis &middot; Figure from my doctoral thesis.</figcaption>
-        </figure>
+        <div class="research-gallery" role="region" aria-label="Thesis figure gallery">
+          <div class="research-track" id="research-figures" tabindex="0" role="group" aria-label="Thesis figures" aria-describedby="research-gallery-help">
+            ${p.thesis.figures.map((figure) => `
+              <figure class="research-figure">
+                <a class="research-image-link" href="${escape(figure.animation || figure.image)}" aria-label="Open Figure ${escape(figure.number)} at full size">
+                  <img src="${escape(figure.image)}" alt="${escape(figure.alt)}" width="${figure.width}" height="${figure.height}" loading="lazy"${figure.animation ? ` data-animation="${escape(figure.animation)}" data-duration="${figure.animationDuration * 1000}"` : ''}>
+                </a>
+                <figcaption>
+                  <p>${escape(figure.caption)}</p>
+                  ${figure.animation ? '<p class="animation-error" role="alert" hidden>Animation could not be loaded. Revisit this figure to retry or select the image to open it directly.</p>' : ''}
+                </figcaption>
+              </figure>`).join('')}
+          </div>
+          <div class="gallery-dots" role="group" aria-label="Choose a research figure" hidden>
+            ${p.thesis.figures.map((figure, index) => `<button type="button" class="gallery-dot" aria-label="Show Figure ${escape(figure.number)}" aria-controls="research-figures" aria-current="${index === 0 ? 'true' : 'false'}"><span aria-hidden="true"></span></button>`).join('')}
+          </div>
+          <p class="gallery-status visually-hidden" aria-live="off" aria-atomic="true" hidden>1 of ${p.thesis.figures.length}</p>
+          <p class="gallery-help" id="research-gallery-help">Swipe or use the arrow keys to browse. Select an image to open the full-size figure or animation.</p>
+        </div>
       </div>
     </section>
     <section id="experience" class="section container" aria-labelledby="experience-title">
-      ${sectionHeading('03', 'Experience & education', '<span id="experience-title">A path through robotics.</span>', link('/cv/', 'Full curriculum vitae \u2197', 'text-link'))}
+      ${sectionHeading('03', 'Experience & education', '<span id="experience-title">A path through aerospace and robotics.</span>', link('/curriculum/', 'Full experience \u2197', 'text-link'))}
       <div class="experience-layout">
         <div class="timeline">${p.experience.map((item) => `
           <article class="timeline-entry">
@@ -145,7 +207,7 @@ const home = `${head(`${p.name} | Humanoid Locomotion & Robotics`, '/', 'site.cs
     </section>
     <section id="publications" class="publications-section" aria-labelledby="publications-title">
       <div class="container section">
-        ${sectionHeading('04', 'Publications', '<span id="publications-title">Research, in writing.</span>', link(p.links[1].url, 'Google Scholar \u2197', 'text-link'))}
+        ${sectionHeading('04', 'Publications', '<span id="publications-title">Research, in writing.</span>', link('/publications/', 'All publications \u2197', 'text-link'))}
         <p class="section-intro">Selected journal and conference publications, plus the iRonCub 3 preprint.</p>
         ${publicationList()}
       </div>
@@ -155,13 +217,104 @@ const home = `${head(`${p.name} | Humanoid Locomotion & Robotics`, '/', 'site.cs
       <dl class="skills">${p.skills.map((item) => `<div><dt>${escape(item.category)}</dt><dd>${escape(item.items)}</dd></div>`).join('')}</dl>
     </section>
   </main>
-  <footer id="contact" class="site-footer">
-    <div class="container">
-      <div class="footer-main"><div><p class="eyebrow">Get in touch</p><h2>Let's talk robotics.</h2><p>Humanoid locomotion, simulation, and learning.</p>${link(`mailto:${p.email}`, p.email, 'contact-email')}</div><div class="footer-links">${p.links.map((item) => link(item.url, `${item.label} \u2197`)).join('')}${link('/cv/', 'Curriculum vitae \u2197')}</div></div>
-      <div class="footer-bottom"><span>&copy; ${p.updated.slice(0, 4)} ${escape(p.name)}</span><span>${escape(p.location)}</span><a href="#main">Back to top &uarr;</a></div>
-    </div>
-  </footer>
+  ${siteFooter()}
   <script type="application/ld+json">${JSON.stringify(structuredData).replace(/</g, '\\u003c')}</script>
+</body>
+</html>`;
+
+const curriculum = `${head(`${p.name} | Experience & Education`, '/curriculum/', 'site.css', `Research and engineering experience, education, recognition, and technical skills of ${p.name}.`)}
+<body id="top">
+  ${siteHeader('/curriculum/')}
+  <main id="main">
+    <section class="page-hero container" aria-labelledby="curriculum-title">
+      <p class="eyebrow">Curriculum</p>
+      <h1 id="curriculum-title">Experience &amp; education.</h1>
+      <p class="page-lead">${escape(p.name)}, PhD &middot; ${escape(p.role)} at ${link(p.organizationUrl, p.organization)}.</p>
+      <p class="page-meta">${escape(p.team)} &middot; ${escape(p.location)}</p>
+      <div class="actions">${link(pdfPath, 'Download CV \u2197', 'button')}${link('/cv/', 'Print-friendly CV \u2197', 'button button-secondary')}</div>
+      <div class="page-index" role="group" aria-label="Curriculum sections">${link('#career', 'Experience')}${link('#education', 'Education')}${link('#recognition', 'Recognition')}${link('#skills', 'Skills & languages')}</div>
+    </section>
+    <div class="container page-content">
+      <section class="detail-section" aria-labelledby="profile-title">
+        <h2 id="profile-title">Professional summary</h2>
+        <p class="profile-summary">${escape(p.summary)}</p>
+      </section>
+      <section id="career" class="detail-section" aria-labelledby="career-title">
+        <h2 id="career-title">Research &amp; engineering</h2>
+        <div class="career-timeline">${p.experience.map((item) => `
+          <article class="timeline-entry">
+            <p class="timeline-date">${escape(item.dates)}</p>
+            <div><h3>${escape(item.role)}</h3><p class="organization">${link(item.url, item.organization)}</p><p class="career-location">${escape(item.location)}</p><ul class="career-bullets">${item.bullets.map((bullet) => `<li>${escape(bullet)}</li>`).join('')}</ul></div>
+          </article>`).join('')}
+        </div>
+      </section>
+      <section id="education" class="detail-section" aria-labelledby="education-title">
+        <h2 id="education-title">Education</h2>
+        <div class="education-records">${p.education.map((item) => `
+          <article class="education-record">
+            <div class="record-heading"><h3>${escape(item.degree)}</h3><p class="timeline-date">${escape(item.dates)}</p></div>
+            <p class="record-institution">${escape(item.institution)}</p><p>${escape(item.detail)}</p>
+            <p><strong>Thesis:</strong> ${item.url ? link(item.url, item.thesis) : escape(item.thesis)}</p>
+            ${item.supervisors ? `<p><strong>Supervisors:</strong> ${escape(item.supervisors)}.</p>` : ''}
+          </article>`).join('')}
+        </div>
+      </section>
+      <section id="recognition" class="detail-section" aria-labelledby="recognition-title">
+        <h2 id="recognition-title">Recognition</h2>
+        ${p.recognition.map((item) => `<article class="recognition-card"><p class="eyebrow">${escape(item.date)} &middot; ${escape(item.event)}</p><h3>${escape(item.title)}</h3><p>Recognition for the co-authored paper ${link(item.paperUrl, item.paper)}.</p>${link(item.source, 'Official finalists list \u2197', 'text-link')}</article>`).join('')}
+      </section>
+      <section id="skills" class="detail-section" aria-labelledby="toolkit-title">
+        <h2 id="toolkit-title">Technical skills &amp; languages</h2>
+        <div class="curriculum-skills">
+          <dl class="skills">${p.skills.map((item) => `<div><dt>${escape(item.category)}</dt><dd>${escape(item.items)}</dd></div>`).join('')}</dl>
+          <aside class="language-panel" aria-label="Languages"><h3>Languages</h3><p>${escape(p.languages)}</p></aside>
+        </div>
+        <div class="actions">${link('/publications/', 'Explore my publications \u2197', 'text-link')}</div>
+      </section>
+    </div>
+  </main>
+  ${siteFooter()}
+</body>
+</html>`;
+
+const publicationGroups = [
+  { id: 'journal-articles', title: 'Journal articles', types: ['Journal article'] },
+  { id: 'conference-papers', title: 'Conference papers', types: ['Conference paper'] },
+  { id: 'preprints', title: 'Preprints', types: ['Preprint'] },
+  { id: 'posters-abstracts', title: 'Posters & conference abstracts', types: ['Poster', 'Conference abstract'] },
+];
+
+const publicationsPage = `${head(`${p.name} | Publications`, '/publications/', 'site.css', `Journal articles, conference papers, preprints, posters, and abstracts co-authored by ${p.name}.`)}
+<body id="top">
+  ${siteHeader('/publications/')}
+  <main id="main">
+    <section class="page-hero container" aria-labelledby="publications-page-title">
+      <p class="eyebrow">Research output</p>
+      <h1 id="publications-page-title">Publications.</h1>
+      <p class="page-lead">Research in aerial humanoid robotics, aerodynamic modelling, learning, and co-design.</p>
+      <p class="page-meta">Journal and conference papers are listed separately from preprints, posters, and abstracts.</p>
+      <div class="actions">${link(p.links[1].url, 'Google Scholar \u2197', 'button')}${link(p.links[2].url, 'ORCID \u2197', 'button button-secondary')}</div>
+      <div class="page-index" role="group" aria-label="Publication sections">${publicationGroups.map((group) => link(`#${group.id}`, group.title)).join('')}${link('#doctoral-thesis', 'Doctoral thesis')}</div>
+    </section>
+    <div class="container page-content">
+      ${publicationGroups.map((group) => `
+        <section id="${group.id}" class="detail-section publication-group" aria-labelledby="${group.id}-title">
+          <h2 id="${group.id}-title">${escape(group.title)}</h2>
+          ${publicationList(false, p.publications.filter((item) => group.types.includes(item.type)).sort((a, b) => b.year - a.year))}
+        </section>`).join('')}
+      <section id="doctoral-thesis" class="detail-section" aria-labelledby="doctoral-thesis-title">
+        <h2 id="doctoral-thesis-title">Doctoral thesis</h2>
+        <article class="thesis-card">
+          <h3>${escape(p.thesis.title)}</h3>
+          <p class="record-institution">${escape(p.education[0].degree)} &middot; ${escape(p.education[0].institution)}</p>
+          <p>${escape(p.education[0].detail)}</p><p>${escape(p.thesis.description)}</p>
+          ${tags(p.thesis.topics)}
+          <div class="actions">${link(p.thesis.pdf, 'Read the thesis \u2197', 'button')}${link(p.thesis.url, 'Thesis source \u2197', 'text-link')}</div>
+        </article>
+      </section>
+    </div>
+  </main>
+  ${siteFooter()}
 </body>
 </html>`;
 
@@ -193,16 +346,22 @@ const cv = `${head(`${p.name} | Curriculum Vitae`, '/cv/', 'cv.css')}
 </body>
 </html>`;
 
-await mkdir(path.join(output, 'cv'), { recursive: true });
+const pages = [
+  { directory: '', url: '/', html: home },
+  { directory: 'curriculum', url: '/curriculum/', html: curriculum },
+  { directory: 'publications', url: '/publications/', html: publicationsPage },
+  { directory: 'cv', url: '/cv/', html: cv },
+];
+for (const page of pages) {
+  await mkdir(path.join(output, page.directory), { recursive: true });
+  await writeFile(path.join(output, page.directory, 'index.html'), page.html);
+}
 await cp(path.join(root, 'assets'), path.join(output, 'assets'), { recursive: true });
-await writeFile(path.join(output, 'index.html'), home);
-await writeFile(path.join(output, 'cv', 'index.html'), cv);
 await writeFile(path.join(output, '.nojekyll'), '');
 await writeFile(path.join(output, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${p.url}/sitemap.xml\n`);
 await writeFile(path.join(output, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>${p.url}/</loc><lastmod>${p.updated}</lastmod></url>
-  <url><loc>${p.url}/cv/</loc><lastmod>${p.updated}</lastmod></url>
+${pages.map((page) => `  <url><loc>${p.url}${page.url}</loc><lastmod>${p.updated}</lastmod></url>`).join('\n')}
 </urlset>\n`);
 await writeFile(path.join(output, '404.html'), `${head('Page not found | Antonello Paolino', '/404.html', 'site.css')}
 <body><main class="container section"><p class="eyebrow">404 / Page not found</p><h1>This path ends here.</h1><p>The page may have moved, or the address may be incorrect.</p>${link('/', 'Return to the website', 'button')}</main></body></html>`);

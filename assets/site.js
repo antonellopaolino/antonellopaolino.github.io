@@ -40,10 +40,163 @@ if (menuToggle) {
   document.addEventListener('click', (event) => {
     if (menu.classList.contains('is-open') && !header.contains(event.target)) setOpen(false);
   });
+  window.addEventListener('blur', () => {
+    if (!menu.classList.contains('is-open')) return;
+    requestAnimationFrame(() => {
+      const focused = document.activeElement;
+      if (focused?.tagName === 'IFRAME' && !header.contains(focused)) setOpen(false);
+    });
+  });
   compactMenu.addEventListener('change', () => {
     setOpen(false, menu.contains(document.activeElement));
     if (!compactMenu.matches && document.activeElement === menuToggle) {
       header.querySelector('.wordmark').focus({ preventScroll: true });
+    }
+  });
+}
+
+const featuredVideo = document.querySelector('.featured-video');
+if (featuredVideo) {
+  const card = featuredVideo.closest('.video-featured');
+  const status = card.querySelector('.featured-status');
+  const error = card.querySelector('.featured-error');
+  const poster = featuredVideo.querySelector('img');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let player;
+  let ready = false;
+  let requested = false;
+  let visible = false;
+  let failed = false;
+  let userStopped = false;
+  let pausedByCode = false;
+  let readyTimeout;
+
+  const showError = (message) => {
+    if (failed) return;
+    clearTimeout(readyTimeout);
+    failed = true;
+    ready = false;
+    if (player) {
+      player.destroy();
+      player = undefined;
+    }
+    featuredVideo.replaceChildren(poster);
+    status.hidden = true;
+    error.textContent = message;
+    error.hidden = false;
+    console.error(message);
+  };
+  const syncPlayback = () => {
+    if (!ready || failed) return;
+    const state = player.getPlayerState();
+    if (!visible || document.hidden || reducedMotion.matches) {
+      if (!pausedByCode && (state === window.YT.PlayerState.PLAYING || state === window.YT.PlayerState.BUFFERING)) {
+        pausedByCode = true;
+        player.pauseVideo();
+      }
+    } else if (!userStopped && state !== window.YT.PlayerState.PLAYING && state !== window.YT.PlayerState.BUFFERING) {
+      player.playVideo();
+    }
+  };
+  const createPlayer = () => {
+    if (player || failed) return;
+    if (typeof window.YT?.Player !== 'function') {
+      showError('The YouTube player could not be initialized. Use the YouTube link to watch the video.');
+      return;
+    }
+    const url = new URL(`https://www.youtube-nocookie.com/embed/${encodeURIComponent(featuredVideo.dataset.videoId)}`);
+    url.search = new URLSearchParams({
+      enablejsapi: '1', origin: window.location.origin, playsinline: '1', rel: '0', autoplay: '0',
+    }).toString();
+    const iframe = document.createElement('iframe');
+    iframe.id = 'featured-video-player';
+    iframe.title = `${featuredVideo.dataset.videoTitle} - YouTube player`;
+    iframe.allow = 'autoplay; encrypted-media; picture-in-picture';
+    iframe.allowFullscreen = true;
+    iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+    iframe.src = url.href;
+    featuredVideo.replaceChildren(iframe);
+    player = new window.YT.Player(iframe, {
+      events: {
+        onReady(event) {
+          if (failed) return;
+          clearTimeout(readyTimeout);
+          player = event.target;
+          ready = true;
+          failed = false;
+          error.hidden = true;
+          player.mute();
+          status.textContent = reducedMotion.matches
+            ? 'Automatic playback is disabled by your reduced-motion preference. Press Play to watch here.'
+            : '';
+          status.hidden = !reducedMotion.matches;
+          syncPlayback();
+        },
+        onStateChange(event) {
+          if (failed) return;
+          if (event.data === window.YT.PlayerState.PLAYING) {
+            userStopped = false;
+            pausedByCode = false;
+            status.hidden = true;
+            if (!visible || document.hidden) syncPlayback();
+          } else if (event.data === window.YT.PlayerState.PAUSED) {
+            if (!pausedByCode && visible && !document.hidden) userStopped = true;
+            pausedByCode = false;
+          } else if (event.data === window.YT.PlayerState.ENDED) {
+            userStopped = true;
+          } else if (event.data === window.YT.PlayerState.BUFFERING && (!visible || document.hidden)) {
+            syncPlayback();
+          }
+        },
+        onAutoplayBlocked() {
+          if (failed) return;
+          userStopped = true;
+          status.textContent = 'Your browser blocked automatic playback. Press Play in the player to watch here.';
+          status.hidden = false;
+        },
+        onError(event) {
+          showError(`The embedded video is unavailable (YouTube error ${event.data}). Use the YouTube link to watch it.`);
+        },
+      },
+    });
+  };
+  const loadPlayer = () => {
+    if (requested) return;
+    requested = true;
+    status.textContent = 'Loading video...';
+    status.hidden = false;
+    readyTimeout = setTimeout(() => showError('The embedded video did not become ready. Use the YouTube link to watch it.'), 20000);
+    if (typeof window.YT?.Player === 'function') {
+      createPlayer();
+    } else {
+      const previousReady = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = () => {
+        createPlayer();
+        if (typeof previousReady === 'function') previousReady();
+      };
+      const script = document.createElement('script');
+      script.src = 'https://www.youtube.com/iframe_api';
+      script.async = true;
+      script.referrerPolicy = 'strict-origin-when-cross-origin';
+      script.onerror = () => showError('The YouTube player could not be loaded. Use the YouTube link to watch the video.');
+      document.head.append(script);
+    }
+  };
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting && entry.intersectionRatio >= 0.5;
+    if (visible) loadPlayer();
+    syncPlayback();
+  }, { threshold: [0, 0.5] }).observe(featuredVideo);
+  document.addEventListener('visibilitychange', syncPlayback);
+  reducedMotion.addEventListener('change', () => {
+    if (ready && !failed) {
+      if (reducedMotion.matches) {
+        status.textContent = 'Automatic playback is disabled by your reduced-motion preference. Press Play to watch here.';
+        status.hidden = false;
+      } else if (!userStopped) {
+        status.hidden = true;
+      }
+      syncPlayback();
     }
   });
 }

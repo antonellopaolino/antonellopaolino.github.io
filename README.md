@@ -2,7 +2,8 @@
 
 Canonical source for <https://antonellopaolino.github.io>. A lightweight,
 accessible static website with an editable HTML CV and a generated, text-based,
-two-page A4 PDF. No framework, external fonts, analytics, or video embeds.
+two-page A4 PDF. No framework, external fonts, or site analytics. The featured
+video uses an on-demand YouTube embed.
 The layout is original, inspired by the spacious, project-led structure of
 [Giulio Romualdi's website](https://giulioromualdi.github.io/).
 
@@ -41,7 +42,8 @@ localhost port; tests use 4175.
 - [scripts/build.mjs](scripts/build.mjs): shared header/footer, page templates,
   metadata, and sitemap.
 - [assets/site.css](assets/site.css): responsive website layout.
-- [assets/site.js](assets/site.js): mobile navigation, slideshow behavior, and CV printing.
+- [assets/site.js](assets/site.js): mobile navigation, featured video playback,
+  slideshow behavior, and CV printing.
 - [assets/cv.css](assets/cv.css): screen and A4 print layout.
 - [scripts/pdf.mjs](scripts/pdf.mjs): reproducible Chromium PDF generation.
 
@@ -104,6 +106,36 @@ The curriculum contains the complete confirmed role descriptions, degrees,
 thesis supervisors, ICRA finalist recognition, skills, and language proficiency.
 It does not infer awards, service roles, or who presented a co-authored poster.
 English proficiency is shared with the print-friendly CV and PDF.
+
+### Selected work videos
+
+The first entry in `videos` is the featured video: a large inline player on the
+left, with the remaining three videos as compact linked previews on the right.
+Below 1000 pixels, the featured video sits above those previews. Player dimensions
+remain at least 200 by 200 pixels, including on narrow screens.
+
+The official [YouTube IFrame API](https://developers.google.com/youtube/iframe_api_reference)
+loads only after at least half the featured player enters the viewport. Playback
+starts muted and inline, pauses offscreen or in a hidden tab, and resumes on
+return unless the viewer paused it or the video finished. The player keeps its
+native sound, playback, fullscreen, and picture-in-picture controls. A viewer's
+sound setting is not reset when the video resumes.
+
+Reduced-motion preferences disable automatic playback, but the native Play
+control still works. If the browser blocks autoplay, a visible message directs
+the viewer to that control. Provider errors, script failures, and a 20-second
+readiness timeout are reported visibly, with an optional YouTube link available.
+Failed players are destroyed and their thumbnail is restored, so a blocked
+iframe does not keep retrying in the background.
+Without JavaScript, the thumbnail, title, and external viewing link remain.
+
+The embed uses `youtube-nocookie.com`, an explicit current-page origin, and
+`strict-origin-when-cross-origin` referrer policy. YouTube/Google code and media
+are still requested: this is a privacy-enhanced embed, not a self-hosted or
+tracking-free player. Automated tests stub the external API for deterministic
+checks; verify actual provider playback in a live browser after embed changes.
+If the editor's embedded browser cannot load the cross-origin player, open the
+local preview in Chrome or Edge to check playback outside that preview environment.
 
 ### Research gallery
 
@@ -188,8 +220,9 @@ Content reviewed with Antonello on 23 December 2026:
 - [Google Scholar](https://scholar.google.com/citations?user=VakvDe4AAAAJ) and
   [ORCID](https://orcid.org/0000-0003-4077-6420) identify the public research profiles.
 - Four Generative Bionics YouTube videos were supplied by the owner. Thumbnails
-  are loaded from YouTube's image CDN; playback opens YouTube only on click.
-  No player, autoplay, tracking script, or external font is loaded on the site.
+  are loaded from YouTube's image CDN. Video 01 (`PCnUUzM1OaU`) now plays inline
+  with visibility-gated muted autoplay, as requested by the owner; the other
+  three previews link to YouTube. No external font or site analytics is loaded.
   Team demonstrations are attributed to Generative Bionics, not presented as
   individual achievements.
 - The owner supplied the portrait. The local derivative is metadata-stripped.

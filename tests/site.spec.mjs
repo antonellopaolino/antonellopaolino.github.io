@@ -2,6 +2,41 @@ import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 
+async function mockYouTube(context) {
+  await context.route('https://www.youtube-nocookie.com/embed/**', (route) => route.fulfill({
+    contentType: 'text/html', body: '<!doctype html><title>Test video player</title><p>Embedded player fixture</p>',
+  }));
+  await context.route('https://www.youtube.com/iframe_api', (route) => route.fulfill({
+    contentType: 'application/javascript',
+    body: `
+      window.testVideoPlayers = [];
+      window.YT = {
+        PlayerState: { UNSTARTED: -1, ENDED: 0, PLAYING: 1, PAUSED: 2, BUFFERING: 3, CUED: 5 },
+        Player: class {
+          constructor(iframe, options) {
+            this.iframe = iframe;
+            this.events = options.events;
+            this.state = -1;
+            this.muted = false;
+            this.playCalls = 0;
+            this.muteCalls = 0;
+            window.testVideoPlayers.push(this);
+            queueMicrotask(() => this.events.onReady({ target: this }));
+          }
+          mute() { this.muted = true; this.muteCalls++; }
+          getPlayerState() { return this.state; }
+          playVideo() { this.playCalls++; this.state = 1; this.events.onStateChange({ data: 1, target: this }); }
+          pauseVideo() { this.state = 2; this.events.onStateChange({ data: 2, target: this }); }
+          destroy() { this.destroyed = true; this.iframe.remove(); }
+        }
+      };
+      window.onYouTubeIframeAPIReady();
+    `,
+  }));
+}
+
+test.beforeEach(async ({ context }) => mockYouTube(context));
+
 async function clockedGallery(page) {
   await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') });
   await page.clock.pauseAt(new Date('2026-01-01T00:00:01Z'));
@@ -52,6 +87,18 @@ test('responsive layout fits the viewport and keeps the portrait square', async 
         const portrait = await page.locator('.portrait-frame').boundingBox();
         expect(portrait).not.toBeNull();
         expect(Math.abs(portrait.width - portrait.height), `Portrait at ${width}px`).toBeLessThanOrEqual(1);
+        const featured = await page.locator('.video-featured').boundingBox();
+        const player = await page.locator('.featured-video').boundingBox();
+        const sideList = await page.locator('.video-side-list').boundingBox();
+        const thumbnail = await page.locator('.video-compact .video-poster').first().boundingBox();
+        expect(player.width, `Featured video at ${width}px`).toBeGreaterThan(thumbnail.width * 2);
+        expect(player.width).toBeGreaterThanOrEqual(200);
+        expect(player.height).toBeGreaterThanOrEqual(200);
+        if (width > 1000) {
+          expect(sideList.x).toBeGreaterThanOrEqual(featured.x + featured.width);
+        } else {
+          expect(sideList.y).toBeGreaterThanOrEqual(featured.y + featured.height);
+        }
       }
     }
   }
@@ -69,6 +116,9 @@ test('navigation, reduced motion, and CV remain usable without JavaScript', asyn
   await expect(page.locator('.menu-toggle')).toBeHidden();
   await expect(page.getByRole('navigation', { name: 'Main navigation' })).toBeVisible();
   await expect(page.getByRole('group', { name: 'Profile links' })).toBeVisible();
+  await expect(page.locator('.video-featured iframe')).toHaveCount(0);
+  await expect(page.locator('.video-featured').getByRole('link', { name: 'Watch on YouTube' }))
+    .toHaveAttribute('href', 'https://www.youtube.com/watch?v=PCnUUzM1OaU');
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Publications' }).click();
@@ -79,6 +129,113 @@ test('navigation, reduced motion, and CV remain usable without JavaScript', asyn
   await expect(page.getByRole('link', { name: 'Download PDF', exact: true })).toBeVisible();
   await expect(page.locator('#print-cv')).toBeHidden();
   await context.close();
+});
+
+test('featured video loads only when visible, starts muted inline, and respects pauses', async ({ page }) => {
+  let apiRequests = 0;
+  page.on('request', (request) => { if (request.url() === 'https://www.youtube.com/iframe_api') apiRequests++; });
+  await page.goto('/');
+  const stage = page.locator('.featured-video');
+  await expect(stage.locator('iframe')).toHaveCount(0);
+  expect(apiRequests).toBe(0);
+  await stage.scrollIntoViewIfNeeded();
+  const iframe = stage.locator('iframe');
+  await expect(iframe).toBeVisible();
+  const source = new URL(await iframe.getAttribute('src'));
+  expect(source.origin).toBe('https://www.youtube-nocookie.com');
+  expect(source.pathname).toBe('/embed/PCnUUzM1OaU');
+  expect(source.searchParams.get('origin')).toBe('http://127.0.0.1:4175');
+  expect(source.searchParams.get('enablejsapi')).toBe('1');
+  await expect(iframe).toHaveAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+  await expect(iframe).toHaveAttribute('allow', /autoplay/);
+  await expect.poll(() => page.evaluate(() => window.testVideoPlayers[0].state)).toBe(1);
+  expect(await page.evaluate(() => window.testVideoPlayers[0].muted)).toBe(true);
+  await page.locator('#contact').scrollIntoViewIfNeeded();
+  await expect.poll(() => page.evaluate(() => window.testVideoPlayers[0].state)).toBe(2);
+  await page.evaluate(() => window.testVideoPlayers[0].playVideo());
+  await expect.poll(() => page.evaluate(() => window.testVideoPlayers[0].state)).toBe(2);
+  await stage.scrollIntoViewIfNeeded();
+  await expect.poll(() => page.evaluate(() => window.testVideoPlayers[0].state)).toBe(1);
+  await page.evaluate(() => { window.testVideoPlayers[0].muted = false; window.testVideoPlayers[0].pauseVideo(); });
+  const playCalls = await page.evaluate(() => window.testVideoPlayers[0].playCalls);
+  await page.locator('#contact').scrollIntoViewIfNeeded();
+  await stage.scrollIntoViewIfNeeded();
+  expect(await page.evaluate(() => window.testVideoPlayers[0].playCalls)).toBe(playCalls);
+  expect(await page.evaluate(() => window.testVideoPlayers[0].muted)).toBe(false);
+  expect(apiRequests).toBe(1);
+  expect(await page.evaluate(() => window.testVideoPlayers[0].muteCalls)).toBe(1);
+});
+
+test('reduced motion and blocked autoplay retain usable inline player controls', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.locator('.featured-video').scrollIntoViewIfNeeded();
+  await expect(page.locator('.featured-status')).toContainText('reduced-motion');
+  expect(await page.evaluate(() => window.testVideoPlayers[0].playCalls)).toBe(0);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect.poll(() => page.evaluate(() => window.testVideoPlayers[0].state)).toBe(1);
+  await page.evaluate(() => {
+    const player = window.testVideoPlayers[0];
+    player.state = -1;
+    player.events.onAutoplayBlocked({ target: player });
+  });
+  await expect(page.locator('.featured-status')).toContainText('Press Play in the player');
+  await expect(page.locator('.featured-video iframe')).toBeVisible();
+  await page.evaluate(() => window.testVideoPlayers[0].playVideo());
+  await expect(page.locator('.featured-status')).toBeHidden();
+});
+
+test('YouTube loading and playback errors are visible with an explicit fallback link', async ({ page, context }) => {
+  await context.route('https://www.youtube.com/iframe_api', (route) => route.abort());
+  await page.goto('/');
+  await page.locator('.featured-video').scrollIntoViewIfNeeded();
+  await expect(page.locator('.featured-error')).toContainText('could not be loaded');
+  await expect(page.locator('.video-featured').getByRole('link', { name: 'Watch on YouTube' })).toBeVisible();
+  await context.unroute('https://www.youtube.com/iframe_api');
+  await mockYouTube(context);
+  await page.reload();
+  await page.locator('.featured-video').scrollIntoViewIfNeeded();
+  await expect.poll(() => page.evaluate(() => window.testVideoPlayers?.length ?? 0)).toBe(1);
+  await page.evaluate(() => window.testVideoPlayers[0].events.onError({ data: 153 }));
+  await expect(page.locator('.featured-error')).toContainText('YouTube error 153');
+  await expect(page.locator('.featured-video iframe')).toHaveCount(0);
+  expect(await page.evaluate(() => window.testVideoPlayers[0].destroyed)).toBe(true);
+});
+
+test('a stalled YouTube player reports its readiness timeout', async ({ page, context }) => {
+  await context.route('https://www.youtube.com/iframe_api', (route) => route.fulfill({
+    contentType: 'application/javascript',
+    body: `
+      window.testVideoPlayers = [];
+      window.YT = { Player: class {
+        constructor(iframe) { this.iframe = iframe; window.testVideoPlayers.push(this); }
+        destroy() { this.destroyed = true; this.iframe.remove(); }
+      }};
+      window.onYouTubeIframeAPIReady();
+    `,
+  }));
+  await page.clock.install();
+  await page.goto('/');
+  await page.locator('.featured-video').scrollIntoViewIfNeeded();
+  await expect(page.locator('.featured-status')).toHaveText('Loading video...');
+  await expect(page.locator('.featured-video iframe')).toBeVisible();
+  await page.clock.fastForward(20001);
+  await expect(page.locator('.featured-error')).toContainText('did not become ready');
+  await expect(page.locator('.featured-video iframe')).toHaveCount(0);
+  await expect(page.locator('.featured-video img')).toBeVisible();
+  expect(await page.evaluate(() => window.testVideoPlayers[0].destroyed)).toBe(true);
+});
+
+test('interacting with the embedded player closes the mobile navigation', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.locator('.featured-video').scrollIntoViewIfNeeded();
+  await expect(page.locator('#featured-video-player')).toBeVisible();
+  const toggle = page.locator('.menu-toggle');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await page.frameLocator('#featured-video-player').getByText('Embedded player fixture').click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
 });
 
 test('header profile icons use configured links and Home returns to the start of the page', async ({ page }) => {
@@ -259,6 +416,7 @@ test('touch dragging across dots selects a figure', async ({ browser }) => {
     hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 },
     reducedMotion: 'reduce',
   });
+  await mockYouTube(context);
   const page = await context.newPage();
   await page.goto('http://127.0.0.1:4175/#research');
   const dots = page.locator('.gallery-dot');

@@ -76,6 +76,31 @@ function publicationList(cv = false, publications = selectedPublications) {
   }).join('')}</ol>`;
 }
 
+function videoCard(video, index) {
+  const featured = index === 0;
+  const number = String(index + 1).padStart(2, '0');
+  const url = `https://www.youtube.com/watch?v=${video.id}`;
+  const thumbnail = `https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`;
+  return `
+    <article class="video-card ${featured ? 'video-featured' : 'video-compact'}">
+      ${featured ? `
+        <div class="featured-video" data-video-id="${escape(video.id)}" data-video-title="${escape(video.title)}">
+          <img src="${escape(thumbnail)}" alt="" width="480" height="360" loading="lazy" referrerpolicy="no-referrer">
+        </div>` : `
+        <a class="video-poster" href="${escape(url)}" aria-label="Watch ${escape(video.title)} on YouTube">
+          <img src="${escape(thumbnail)}" alt="" width="480" height="360" loading="lazy" referrerpolicy="no-referrer">
+          <span class="play-button" aria-hidden="true">&#9654;</span><span class="video-number" aria-hidden="true">${number}</span>
+        </a>`}
+      <div class="video-copy">
+        <p class="eyebrow">${featured ? `<span class="featured-number" aria-hidden="true">${number}</span>` : ''}${escape(video.label)}</p>
+        <h3>${featured ? escape(video.title) : link(url, video.title)}</h3>
+        ${featured ? `<p>${escape(video.description)}</p>` : ''}
+        <span class="video-credit">Video: Generative Bionics &middot; ${link(url, 'Watch on YouTube\u00a0\u2197')}</span>
+        ${featured ? `<p class="featured-status" role="status" hidden></p><p class="featured-error" role="alert" hidden></p><noscript><p class="video-credit">JavaScript is required for the inline player. Use the YouTube link above to watch the video.</p></noscript>` : ''}
+      </div>
+    </article>`;
+}
+
 function siteHeader(currentPage) {
   const homeUrl = currentPage === '/' ? '#top' : '/';
   const navigation = [
@@ -149,14 +174,9 @@ const home = `${head(`${p.name} | Humanoid Locomotion & Robotics`, '/', 'site.cs
     <section id="work" class="section container" aria-labelledby="work-title">
       ${sectionHeading('01', 'Selected work', '<span id="work-title">Learning in simulation.<br>Moving in the real world.</span>')}
       <div class="work-intro"><p>Since January 2026, I have been part of the locomotion team at ${link(p.organizationUrl, p.organization)}, led by ${link('https://giulioromualdi.github.io/', 'Giulio Romualdi')}. I contribute to the motion-transfer algorithms, AMP walking policies, and simulation tools behind our robots.</p><p class="attribution">These are team demonstrations. My direct contribution was developing locomotion policies; the results reflect the work of the wider Generative Bionics team.</p></div>
-      <div class="video-grid">${p.videos.map((video, index) => `
-        <article class="video-card">
-          <a class="video-poster" href="https://www.youtube.com/watch?v=${escape(video.id)}" aria-label="Watch ${escape(video.title)} on YouTube">
-            <img src="https://i.ytimg.com/vi/${escape(video.id)}/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" referrerpolicy="no-referrer">
-            <span class="play-button" aria-hidden="true">&#9654;</span><span class="video-number" aria-hidden="true">0${index + 1}</span>
-          </a>
-          <div class="video-copy"><p class="eyebrow">${escape(video.label)}</p><h3>${link(`https://www.youtube.com/watch?v=${video.id}`, video.title)}</h3><p>${escape(video.description)}</p><span class="video-credit">Video: Generative Bionics &middot; Watch on YouTube &nearr;</span></div>
-        </article>`).join('')}
+      <div class="video-grid">
+        ${videoCard(p.videos[0], 0)}
+        <div class="video-side-list">${p.videos.slice(1).map((video, index) => videoCard(video, index + 1)).join('')}</div>
       </div>
     </section>
     <section id="research" class="research-section" aria-labelledby="research-title">
@@ -191,7 +211,7 @@ const home = `${head(`${p.name} | Humanoid Locomotion & Robotics`, '/', 'site.cs
       </div>
     </section>
     <section id="experience" class="section container" aria-labelledby="experience-title">
-      ${sectionHeading('03', 'Experience & education', '<span id="experience-title">A path through aerospace and robotics.</span>', link('/curriculum/', 'Full experience \u2197', 'text-link'))}
+      ${sectionHeading('03', 'Experience & education', '<span id="experience-title">A journey through aerospace and robotics.</span>', link('/curriculum/', 'Full experience \u2197', 'text-link'))}
       <div class="experience-layout">
         <div class="timeline">${p.experience.map((item) => `
           <article class="timeline-entry">

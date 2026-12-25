@@ -80,6 +80,15 @@ icons by Fonticons, Inc., licensed under
 Attribution comments are retained; see [the included license](assets/icons/LICENSE.txt).
 No icon font, external script, or additional package is required.
 
+### Color palette
+
+The blue theme uses `#0098E0` for the hero accent and decorative highlights.
+`#006FA6` is the darker primary used for small links, white-text buttons, the
+research section, and AP branding, preserving readable contrast. Cool blue-grey
+surfaces replace the previous green tints. The favicon, browser theme color,
+print-friendly CV, and generated PDF use matching blue accents; research images
+and photographs retain their original colors.
+
 ### Curriculum and publications
 
 The dedicated pages reuse the same profile data, header, and footer as the

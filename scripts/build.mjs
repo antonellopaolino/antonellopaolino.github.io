@@ -44,7 +44,7 @@ function head(title, pathname, stylesheet, description = p.description) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escape(title)}</title>
   <meta name="description" content="${escape(description)}">
-  <meta name="theme-color" content="#174f46">
+  <meta name="theme-color" content="#006fa6">
   <link rel="canonical" href="${p.url}${pathname}">
   <meta property="og:type" content="website">
   <meta property="og:title" content="${escape(title)}">

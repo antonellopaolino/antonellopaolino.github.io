@@ -48,7 +48,7 @@ localhost port; tests use 4175.
 - [scripts/pdf.mjs](scripts/pdf.mjs): reproducible Chromium PDF generation.
 
 Update `updated` in the content file when making substantive content changes.
-The CV intentionally separates experience/education from publications/skills.
+The CV intentionally separates experience/education from publications/skills/recognition.
 If content grows, review page breaks and update the two-page assertion rather
 than shrinking text indefinitely. Tests check PDF page count, searchable text,
 key facts, contact privacy, internal links, no-JavaScript navigation, reduced
@@ -103,9 +103,23 @@ invented. Posters and abstracts link to their Scholar records, not a purported
 full paper. The list is maintained locally, not automatically synced from Scholar.
 
 The curriculum contains the complete confirmed role descriptions, degrees,
-thesis supervisors, ICRA finalist recognition, skills, and language proficiency.
+thesis supervisors, recognitions, skills, and language proficiency.
 It does not infer awards, service roles, or who presented a co-authored poster.
 English proficiency is shared with the print-friendly CV and PDF.
+
+`summary` and each role's `bullets` contain the full website detail.
+Each role's own `summary` supplies the homepage timeline overview.
+`cvSummary` and per-role `cvBullets` provide editorially condensed text for the
+two-page CV without duplicating role titles, institutions, or dates. If a compact
+variant is absent, the CV uses the corresponding full text. Update both text
+variants when changing responsibilities, and check the generated PDF: expanded
+text must not silently overflow the two-page layout.
+
+Recognitions may be standalone competition awards or linked-paper distinctions.
+`paper` and `paperUrl` must either both be provided or both be absent. A public
+`source` URL and its `sourceLabel` are optional; private certificates do not
+need to be uploaded. Both recognitions appear in the CV in place of the repeated
+doctoral-research summary; the thesis and supervisors remain under Education.
 
 ### Current work videos
 
@@ -201,6 +215,8 @@ Content reviewed with Antonello on 23 December 2026:
   confirms the degree and supervisors: Renato Tognaccini, Daniele Pucci, and
   Gianluca Iaccarino. The October 2025 thesis date is not the award date.
   IIT doctoral research dates are kept separately from the degree award.
+- The BSc and MSc thesis supervisors were supplied by the owner on 26 December
+  2026 and appear in both the full curriculum and the concise CV.
 - [Thesis abstract](https://github.com/antonellopaolino/paolino-phd-thesis/blob/main/frontmatter/abstract.tex)
   supports the doctoral research summary.
 - Publication titles, full author lists, and conference years were checked
@@ -215,12 +231,24 @@ Content reviewed with Antonello on 23 December 2026:
 - The owner confirmed that *AutoEncoders for the Aerodynamics of Flying Humanoid
   Robots* (TFSA 2025) is a poster and *Mapping CFD Simulations to ML Convolutions*
   (SIMAI 2025) is an abstract. Titles and author order come from Scholar.
-  E. Saetta's published initial is retained because the full name was not
-  confirmed. No claim is made that Antonello presented either contribution.
+  E. Saetta's published initial is retained as listed in the citation records.
+  No claim is made that Antonello presented either contribution.
 - The owner's ICRA 2024 UAV best-paper finalist recognition was independently
   verified against the [official IEEE awards archive](https://ewh.ieee.org/soc/ras/conf/fullysponsored/icra/icra%202024/awards-and-finalists/index.html).
   It is attributed to the co-authored winged-drone paper and identified as a
   finalist result, not an award win.
+- On 26 December 2026, the owner supplied expanded role descriptions covering
+  GENE.01 whole-body locomotion, simulation and deployment pipelines, Stanford
+  surface-mapping and AESTAR work, and IIT aerodynamic and thrust-model research.
+  Spelling, terminology, and tense were normalized without changing the technical
+  scope. The owner approved preserving the full website text while using concise
+  CV variants after the unabridged text overflowed to three physical PDF pages.
+- An owner-provided certificate names Antonello Paolino as **Winner of the
+  Exploration Robotic Competition at the 2023 ETH Robotics Summer School**.
+  The award is listed separately from the ICRA finalist result. Only the year
+  shown on the certificate is used; no exact date, location, or individual/team
+  distinction is inferred. The certificate image and signatures are not copied
+  into the site.
 - [Google Scholar](https://scholar.google.com/citations?user=VakvDe4AAAAJ) and
   [ORCID](https://orcid.org/0000-0003-4077-6420) identify the public research profiles.
 - Four Generative Bionics YouTube videos were supplied by the owner. Thumbnails

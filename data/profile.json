@@ -7,10 +7,11 @@
   "location": "Genoa, Liguria, Italy",
   "email": "antonellop96@gmail.com",
   "url": "https://antonellopaolino.github.io",
-  "updated": "2026-12-25",
+  "updated": "2026-12-26",
   "description": "Research engineer working on humanoid locomotion, reinforcement learning, and simulation at Generative Bionics. PhD in Industrial Engineering.",
   "intro": "I develop learning-based locomotion policies and simulation tools for humanoid robots. My work connects reinforcement learning, physical simulation, and a background in aerodynamics.",
-  "summary": "Research engineer focused on humanoid locomotion, reinforcement learning, and simulation. Develops motion-transfer algorithms and AMP walking policies, and maintains robot models and simulation infrastructure at Generative Bionics. PhD in Industrial Engineering, with research on deep learning for aerodynamic prediction and control of flying humanoid robots.",
+  "summary": "I'm currently developing whole-body locomotion control algorithms for real robots. My technical contributions span the humanoid locomotion stack at Generative Bionics: human-to-robot motion retargeting, simulation model generation and maintenance, and the research, training, and deployment of reinforcement-learning-based locomotion policies in simulation and on real robots. My background combines research in aerial humanoid robotics and aerodynamics - computational fluid dynamics simulations, wind-tunnel testing, aerodynamic modelling and control of flying multibody robots, and deep learning for surface aerodynamic prediction - with hands-on experience on iCub, iCub3, iRonCub-Mk1, iRonCub3, and GENE.01.",
+  "cvSummary": "Research engineer developing whole-body humanoid locomotion for GENE.01, spanning motion retargeting, simulation models, reinforcement learning, and sim-to-real deployment. PhD in Industrial Engineering with a background in CFD, wind-tunnel testing, and learning-based aerodynamic modelling and control. Hands-on experience with iCub, iCub3, iRonCub-Mk1, iRonCub3, and GENE.01.",
   "links": [
     { "label": "GitHub", "url": "https://github.com/antonellopaolino" },
     { "label": "Google Scholar", "url": "https://scholar.google.com/citations?user=VakvDe4AAAAJ" },
@@ -72,12 +73,18 @@
       "dates": "Jan 2026 - Present",
       "shortDates": "2026 - Present",
       "location": "Genoa, Italy",
-      "summary": "Learning-based humanoid locomotion, motion transfer, and the simulation infrastructure that supports them.",
+      "summary": "Learning-based whole-body locomotion on GENE.01: simulation models, human-to-robot motion transfer, training of locomotion policies, and sim-to-real transfer.",
       "bullets": [
-        "Co-author and co-maintainer of human-to-robot motion-transfer algorithms in the locomotion team led by Giulio Romualdi.",
-        "Contributed to AMP walking policies for lower-body platforms and GENE robots featured in public company demonstrations.",
-        "Maintain company robot simulation models and the infrastructure for testing robot deployment code in simulation.",
-        "Manage versioning of the internal RL training stack against Isaac Sim and Isaac Lab releases."
+        "Design human-to-robot motion-retargeting algorithms for GENE.01 using internal and external motion-capture datasets.",
+        "Design and maintain the pipeline for generating GENE.01 robot models for Isaac Sim and MuJoCo.",
+        "Design reinforcement learning-based whole-body locomotion policies, including imitation and motion-tracking approaches.",
+        "Develop sim-to-sim pipelines for testing and validating real-robot deployment code.",
+        "Contribute to full-stack software and hardware bring-up and development of preliminary lower-body platforms and GENE.01 robots."
+      ],
+      "cvBullets": [
+        "Develop human-to-robot retargeting and GENE.01 whole-body RL policies using imitation learning and motion tracking.",
+        "Build and maintain GENE.01 model pipelines (Isaac Sim/MuJoCo) and sim-to-sim tests for deployment code.",
+        "Contribute to software and hardware bring-up of lower-body prototypes and GENE.01 robots."
       ]
     },
     {
@@ -87,10 +94,16 @@
       "dates": "Jan 2025 - Jun 2025",
       "shortDates": "2025",
       "location": "Stanford, CA, USA",
-      "summary": "Deep learning for surface aerodynamic prediction on iRonCub3, supervised by Prof. Gianluca Iaccarino.",
+      "summary": "Surface mapping and deep learning for aerodynamic prediction on iRonCub3, supervised by Prof. Gianluca Iaccarino.",
       "bullets": [
-        "Investigated MLP, CNN, and graph neural network approaches for surface aerodynamic prediction on flying multibody robots, applied to iRonCub3.",
-        "Developed structured surface-mapping algorithms to enable CNN-based analysis in the Flow Physics and Computational Engineering group, supervised by Prof. Gianluca Iaccarino."
+        "Designed 3D-to-2D surface-mapping algorithms to enable 2D convolutional autoencoder learning on aerodynamic surfaces.",
+        "Structured and collected aerodynamic surface datasets for training and evaluating deep learning models, using CFD simulations of iRonCub3 for data generation.",
+        "Compared multilayer perceptrons, convolutional neural networks, and graph neural networks for predicting surface aerodynamic features under unseen iRonCub3 flight conditions.",
+        "Collaborated with Dr. Ettore Saetta, Prof. Gianluca Iaccarino, and Prof. Renato Tognaccini to integrate the developed surface-mapping algorithms into the AESTAR framework."
+      ],
+      "cvBullets": [
+        "Developed 3D-to-2D surface mappings and CFD-generated iRonCub3 datasets for convolutional autoencoders; compared MLP, CNN, and GNN predictions on unseen flight conditions.",
+        "Collaborated on AESTAR integration with Ettore Saetta, Gianluca Iaccarino, and Renato Tognaccini."
       ]
     },
     {
@@ -100,10 +113,18 @@
       "dates": "Nov 2022 - Oct 2025",
       "shortDates": "2022 - 2025",
       "location": "Genoa, Italy",
-      "summary": "Aerodynamic modelling and control of flying humanoids in the Artificial and Mechanical Intelligence research line.",
+      "summary": "Learning-based aerodynamic modelling and control of flying humanoids in the Artificial and Mechanical Intelligence research line.",
       "bullets": [
-        "Researched data-driven aerodynamic modelling and control for flying humanoids in the Artificial and Mechanical Intelligence research line.",
-        "Combined CFD, wind-tunnel experiments, and learning-based models; evaluated aerodynamic-aware control through simulation and robot balancing experiments."
+        "Designed and generated aerodynamic-force datasets for flying humanoids using computational fluid dynamics simulations of iRonCub-Mk1.",
+        "Designed and contributed to wind-tunnel tests of the real iRonCub-Mk1 robot at the GVPM facility to refine the simulation models used to generate aerodynamic-force data.",
+        "Researched aerodynamic modelling for flying humanoids, including simplified analytical models and learning-based approaches.",
+        "Designed whole-body flight and ground-balancing control strategies for stabilization under aerodynamic forces.",
+        "Deployed balancing control strategies on the real iRonCub-Mk1 robot using MATLAB/Simulink."
+      ],
+      "cvBullets": [
+        "Generated iRonCub-Mk1 aerodynamic-force datasets using CFD and contributed to GVPM wind-tunnel testing to refine simulation models.",
+        "Developed simplified analytical and learning-based aerodynamic models and whole-body flight and ground-balancing control strategies.",
+        "Deployed balancing controllers on the real iRonCub-Mk1 robot using MATLAB/Simulink."
       ]
     },
     {
@@ -113,9 +134,15 @@
       "dates": "May 2021 - Oct 2022",
       "shortDates": "2021 - 2022",
       "location": "Genoa, Italy",
-      "summary": "Aerodynamic research for the iRonCub flying humanoid project.",
+      "summary": "Aerodynamic force estimation, jet engine experiments, and thrust modelling for the iRonCub flying humanoid project.",
       "bullets": [
-        "Worked on aerial humanoid robotics in the Artificial and Mechanical Intelligence research line."
+        "Developed simplified aerodynamic force estimation algorithms for flying humanoid robots, applied to iRonCub-Mk1.",
+        "Designed jet-engine experiments to collect thrust-force datasets for iRonCub-Mk1 and iRonCub3.",
+        "Applied an unscented Kalman smoother to develop a second-order dynamic model of jet-engine thrust, for use in the whole-body MPC for iRonCub3's first flight."
+      ],
+      "cvBullets": [
+        "Developed aerodynamic-force estimation and designed jet-thrust experiments for iRonCub-Mk1 and iRonCub3.",
+        "Built a second-order jet-thrust model using an unscented Kalman smoother for iRonCub3's whole-body MPC."
       ]
     }
   ],
@@ -134,14 +161,16 @@
       "institution": "University of Naples Federico II",
       "dates": "Sep 2018 - Sep 2021",
       "detail": "110/110 cum laude.",
-      "thesis": "Computational Fluid Dynamics study on Aerial Humanoid Robotics: Aerodynamic analysis of iRonCub robot in flight"
+      "thesis": "Computational Fluid Dynamics study on Aerial Humanoid Robotics: Aerodynamic analysis of iRonCub robot in flight",
+      "supervisors": "Prof. Renato Tognaccini, Dr. Daniele Pucci, Dr. Gabriele Nava"
     },
     {
       "degree": "BSc in Aerospace Engineering",
       "institution": "University of Naples Federico II",
       "dates": "Sep 2015 - Sep 2018",
       "detail": "110/110.",
-      "thesis": "TOMO-PIV analysis of circular and chevron impinging jets"
+      "thesis": "TOMO-PIV analysis of circular and chevron impinging jets",
+      "supervisors": "Prof. Tommaso Astarita, Dr. Mattia Contino"
     }
   ],
   "thesis": {
@@ -295,7 +324,13 @@
       "event": "ICRA 2024, Yokohama, Japan",
       "paper": "Co-Design Optimisation of Morphing Topology and Control of Winged Drones",
       "paperUrl": "https://doi.org/10.1109/ICRA57147.2024.10611506",
+      "sourceLabel": "Official finalists list",
       "source": "https://ewh.ieee.org/soc/ras/conf/fullysponsored/icra/icra%202024/awards-and-finalists/index.html"
+    },
+    {
+      "title": "Winner - Exploration Robotic Competition",
+      "date": "2023",
+      "event": "ETH Robotics Summer School"
     }
   ],
   "skills": [

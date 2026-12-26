@@ -21,6 +21,23 @@ for (const publication of p.publications) {
   }
 }
 const selectedPublications = p.publications.filter((publication) => publication.selected);
+const isNonEmptyText = (value) => typeof value === 'string' && value.trim().length > 0;
+if (p.cvSummary !== undefined && !isNonEmptyText(p.cvSummary)) {
+  throw new Error('cvSummary must be non-empty text when provided.');
+}
+for (const experience of p.experience) {
+  if (experience.cvBullets !== undefined && (
+    !Array.isArray(experience.cvBullets) || !experience.cvBullets.length || !experience.cvBullets.every(isNonEmptyText)
+  )) {
+    throw new Error(`CV bullets for "${experience.role}" must be a non-empty array of text.`);
+  }
+}
+for (const recognition of p.recognition) {
+  if ((recognition.paper !== undefined || recognition.paperUrl !== undefined)
+    && (!isNonEmptyText(recognition.paper) || !isNonEmptyText(recognition.paperUrl))) {
+    throw new Error(`Recognition "${recognition.title}" needs both paper and paperUrl, or neither.`);
+  }
+}
 const escape = (value) => String(value).replace(/[&<>"']/g, (char) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 }[char]));
@@ -282,7 +299,12 @@ const curriculum = `${head(`${p.name} | Experience & Education`, '/curriculum/',
       </section>
       <section id="recognition" class="detail-section" aria-labelledby="recognition-title">
         <h2 id="recognition-title">Recognition</h2>
-        ${p.recognition.map((item) => `<article class="recognition-card"><p class="eyebrow">${escape(item.date)} &middot; ${escape(item.event)}</p><h3>${escape(item.title)}</h3><p>Recognition for the co-authored paper ${link(item.paperUrl, item.paper)}.</p>${link(item.source, 'Official finalists list \u2197', 'text-link')}</article>`).join('')}
+        ${p.recognition.map((item) => `
+          <article class="recognition-card">
+            <p class="eyebrow">${escape(item.date)} &middot; ${escape(item.event)}</p><h3>${escape(item.title)}</h3>
+            ${item.paper ? `<p>Recognition for the co-authored paper ${link(item.paperUrl, item.paper)}.</p>` : ''}
+            ${item.source ? link(item.source, `${item.sourceLabel ?? 'Award details'} \u2197`, 'text-link') : ''}
+          </article>`).join('')}
       </section>
       <section id="skills" class="detail-section" aria-labelledby="toolkit-title">
         <h2 id="toolkit-title">Technical skills &amp; languages</h2>
@@ -346,20 +368,27 @@ const cv = `${head(`${p.name} | Curriculum Vitae`, '/cv/', 'cv.css')}
   <main id="cv" class="cv-document">
     <section class="cv-page" aria-label="Experience and education">
       <header class="cv-header"><p class="cv-kicker">Curriculum vitae</p><h1>${escape(p.name)}</h1><p class="cv-role">${escape(p.role)} &middot; Humanoid Locomotion &amp; Reinforcement Learning</p><p class="cv-contact">${escape(p.location)} &middot; ${link(`mailto:${p.email}`, p.email)}<br>${link(p.url, 'antonellopaolino.github.io')} &middot; ${link(p.links[0].url, 'github.com/antonellopaolino')}</p></header>
-      <section class="cv-section"><h2>Profile</h2><p>${escape(p.summary)}</p></section>
+      <section class="cv-section"><h2>Profile</h2><p>${escape(p.cvSummary ?? p.summary)}</p></section>
       <section class="cv-section"><h2>Research &amp; engineering experience</h2>
-        ${p.experience.map((item) => `<article class="cv-entry"><div class="cv-entry-heading"><h3>${escape(item.role)}</h3><span>${escape(item.dates)}</span></div><p class="cv-organization">${escape(item.organization)} &middot; ${escape(item.location)}</p><ul>${item.bullets.map((bullet) => `<li>${escape(bullet)}</li>`).join('')}</ul></article>`).join('')}
+        ${p.experience.map((item) => `<article class="cv-entry"><div class="cv-entry-heading"><h3>${escape(item.role)}</h3><span>${escape(item.dates)}</span></div><p class="cv-organization">${escape(item.organization)} &middot; ${escape(item.location)}</p><ul>${(item.cvBullets ?? item.bullets).map((bullet) => `<li>${escape(bullet)}</li>`).join('')}</ul></article>`).join('')}
       </section>
       <section class="cv-section"><h2>Education</h2>
         ${p.education.map((item) => `<article class="cv-entry cv-education"><div class="cv-entry-heading"><h3>${escape(item.degree)}</h3><span>${escape(item.dates)}</span></div><p class="cv-organization">${escape(item.institution)} &middot; ${escape(item.detail)}</p><p><span class="cv-label">Thesis:</span> ${item.url ? link(item.url, item.thesis) : escape(item.thesis)}</p>${item.supervisors ? `<p><span class="cv-label">Supervisors:</span> ${escape(item.supervisors)}.</p>` : ''}</article>`).join('')}
       </section>
       <footer class="cv-page-footer"><span>Antonello Paolino &middot; Curriculum vitae</span><span>1 / 2</span></footer>
     </section>
-    <section class="cv-page" aria-label="Publications and technical skills">
+    <section class="cv-page" aria-label="Publications, skills, and recognition">
       <header class="cv-running-header"><span>Antonello Paolino</span><span>Research Engineer &middot; Robotics</span></header>
       <section class="cv-section"><h2>Selected publications</h2>${publicationList(true)}</section>
       <section class="cv-section"><h2>Technical skills</h2><dl class="cv-skills">${p.skills.map((item) => `<div><dt>${escape(item.category)}</dt><dd>${escape(item.items)}</dd></div>`).join('')}</dl></section>
-      <section class="cv-section"><h2>Doctoral research</h2><p><strong>${escape(p.thesis.title)}</strong></p><p>${escape(p.thesis.description)}</p><p>${link(p.thesis.url, 'Thesis source and research materials')} &middot; ${link(p.thesis.pdf, 'Full thesis PDF')}</p></section>
+      <section class="cv-section"><h2>Recognition</h2>
+        ${p.recognition.map((item) => `
+          <article class="cv-entry cv-recognition">
+            <div class="cv-entry-heading"><h3>${escape(item.title)}</h3><span>${escape(item.date)}</span></div>
+            <p class="cv-organization">${escape(item.event)}</p>
+            ${item.paper ? `<p class="cv-recognition-paper">Co-author of ${link(item.paperUrl, item.paper)}.</p>` : ''}
+          </article>`).join('')}
+      </section>
       <section class="cv-section"><h2>Languages &amp; research profiles</h2><p>${escape(p.languages)}</p><p>${link(p.links[1].url, 'Google Scholar')} &middot; ${link(p.links[2].url, 'ORCID: 0000-0003-4077-6420')}</p></section>
       <footer class="cv-page-footer"><span>Updated ${escape(p.updated)}</span><span>2 / 2</span></footer>
     </section>

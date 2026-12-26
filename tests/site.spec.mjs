@@ -306,8 +306,16 @@ test('compact navigation opens complete curriculum and publication pages and ret
   await expect(page.locator('#education .education-record')).toHaveCount(profile.education.length);
   await expect(page.locator('#career')).toContainText(profile.experience[0].bullets[3]);
   await expect(page.locator('#education')).toContainText('Awarded February 2026');
-  await expect(page.locator('#recognition')).toContainText('Finalist - IEEE ICRA Best Paper Award on Unmanned Aerial Vehicles');
-  await expect(page.locator('#recognition')).not.toContainText(/\bWinner\b/);
+  const icra = page.locator('#recognition .recognition-card').filter({ hasText: 'IEEE ICRA Best Paper Award' });
+  await expect(icra).toContainText('Finalist - IEEE ICRA Best Paper Award on Unmanned Aerial Vehicles');
+  await expect(icra).not.toContainText(/\bWinner\b/);
+  const eth = page.locator('#recognition .recognition-card').filter({ hasText: 'Exploration Robotic Competition' });
+  await expect(eth).toHaveCount(1);
+  await expect(eth).toContainText('Winner - Exploration Robotic Competition');
+  await expect(eth).toContainText('2023');
+  await expect(eth).toContainText('ETH Robotics Summer School');
+  await expect(eth).not.toContainText(/undefined|co-authored paper/i);
+  await expect(eth.locator('a')).toHaveCount(0);
   await expect(page.locator('#skills')).toContainText('English: professional working proficiency.');
   await expect(page.getByRole('link', { name: 'Download CV', exact: false })).toHaveAttribute('href', '/assets/Antonello_Paolino_CV.pdf');
   await navigation.getByRole('link', { name: 'Publications', exact: true }).click();
@@ -323,6 +331,45 @@ test('compact navigation opens complete curriculum and publication pages and ret
   await navigation.getByRole('link', { name: 'Home', exact: true }).click();
   await expect(page).toHaveURL('http://127.0.0.1:4175/');
   await expect(page.locator('.hero')).toBeInViewport();
+});
+
+test('experience retains full online detail and uses the approved concise CV variants', async ({ page }) => {
+  const profile = JSON.parse(await readFile(new URL('../data/profile.json', import.meta.url), 'utf8'));
+  await page.goto('/');
+  const overview = page.locator('#experience .timeline-entry');
+  await expect(overview.locator('h3')).toHaveText(profile.experience.map((item) => item.role));
+  await expect(overview.locator('.timeline-date')).toHaveText(profile.experience.map((item) => item.dates));
+  await expect(overview.locator('div > p:last-child')).toHaveText(profile.experience.map((item) => item.summary));
+  await page.goto('/curriculum/');
+  await expect(page.locator('.profile-summary')).toHaveText(profile.summary);
+  const fullEntries = page.locator('#career .timeline-entry');
+  for (const [index, item] of profile.experience.entries()) {
+    await expect(fullEntries.nth(index).locator('li')).toHaveText(item.bullets);
+    await expect(fullEntries.nth(index).locator('.timeline-date')).toHaveText(item.dates);
+    await expect(fullEntries.nth(index).locator('.organization')).toHaveText(item.organization);
+  }
+  for (const [index, item] of profile.education.entries()) {
+    if (item.supervisors) {
+      await expect(page.locator('#education .education-record').nth(index))
+        .toContainText(`Supervisors: ${item.supervisors}`);
+    }
+  }
+  await page.goto('/cv/');
+  await expect(page.locator('.cv-section').first().locator('p')).toHaveText(profile.cvSummary);
+  const conciseEntries = page.locator('.cv-page:first-child .cv-entry:not(.cv-education)');
+  await expect(conciseEntries).toHaveCount(profile.experience.length);
+  for (const [index, item] of profile.experience.entries()) {
+    await expect(conciseEntries.nth(index).locator('h3')).toHaveText(item.role);
+    await expect(conciseEntries.nth(index).locator('.cv-entry-heading > span')).toHaveText(item.dates);
+    await expect(conciseEntries.nth(index).locator('li')).toHaveText(item.cvBullets ?? item.bullets);
+  }
+  for (const [index, item] of profile.education.entries()) {
+    if (item.supervisors) {
+      await expect(page.locator('.cv-education').nth(index))
+        .toContainText(`Supervisors: ${item.supervisors}`);
+    }
+  }
+  await expect(page.locator('.cv-recognition')).toHaveCount(profile.recognition.length);
 });
 
 test('new routes resolve with and without trailing slashes and have distinct metadata', async ({ page, request }) => {
@@ -586,10 +633,18 @@ test('public CV is two text-based A4 pages with updated facts and no private con
     expect(texts[0]).toContain('Jan 2026 - Present');
     expect(texts[0]).toContain('PhD in Industrial Engineering');
     expect(texts[0]).toContain('BSc in Aerospace Engineering');
+    expect(texts[0]).toContain('AESTAR');
+    expect(texts[0]).toContain('Kalman');
+    expect(texts[0]).toContain('Prof. Tommaso Astarita');
+    expect(texts[0]).toContain('Dr. Mattia Contino');
+    expect(texts[0]).toContain('Dr. Gabriele Nava');
     expect(texts[1]).toContain('Selected publications'.toUpperCase());
     expect(texts[1]).toContain('Preprint');
     expect(texts[1]).toContain('Isaac Lab');
     expect(texts[1]).toContain('English: professional working proficiency.');
+    expect(texts[1]).toContain('Winner - Exploration Robotic Competition');
+    expect(texts[1]).toContain('ETH Robotics Summer School');
+    expect(texts[1]).toContain('Finalist - IEEE ICRA Best Paper Award');
     const text = texts.join(' ');
     expect(text).not.toMatch(/\+39|\b\d{9,11}\b|\b(?:home address|telephone|phone|postcode)\b/i);
     expect(text.match(/DOI:/g)).toHaveLength(5);

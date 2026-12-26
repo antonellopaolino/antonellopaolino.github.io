@@ -184,6 +184,7 @@ nav a[aria-current="page"] { color: var(--primary); font-weight: 700; }
 .education-record > p { font-size: 0.9rem; margin-top: 9px; }
 .record-institution { color: var(--primary); font-weight: 600; }
 .recognition-card, .thesis-card { padding: 28px; border: 1px solid var(--line); border-radius: 8px; background: var(--wash); }
+.recognition-card + .recognition-card { margin-top: 20px; }
 .recognition-card h3 { margin-top: 14px; line-height: 1.4; }
 .recognition-card > p:not(.eyebrow), .thesis-card > p { margin-top: 14px; font-size: 0.9rem; }
 .recognition-card .text-link { display: inline-block; margin-top: 16px; }

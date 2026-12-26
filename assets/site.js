@@ -107,6 +107,7 @@ if (featuredVideo) {
     const url = new URL(`https://www.youtube-nocookie.com/embed/${encodeURIComponent(featuredVideo.dataset.videoId)}`);
     url.search = new URLSearchParams({
       enablejsapi: '1', origin: window.location.origin, playsinline: '1', rel: '0', autoplay: '0',
+      start: featuredVideo.dataset.startSeconds,
     }).toString();
     const iframe = document.createElement('iframe');
     iframe.id = 'featured-video-player';

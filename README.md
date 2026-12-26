@@ -107,12 +107,16 @@ thesis supervisors, ICRA finalist recognition, skills, and language proficiency.
 It does not infer awards, service roles, or who presented a co-authored poster.
 English proficiency is shared with the print-friendly CV and PDF.
 
-### Selected work videos
+### Current work videos
 
 The first entry in `videos` is the featured video: a large inline player on the
 left, with the remaining three videos as compact linked previews on the right.
 Below 1000 pixels, the featured video sits above those previews. Player dimensions
 remain at least 200 by 200 pixels, including on narrow screens.
+The optional `startSeconds` value sets the initial offset and the external
+YouTube link's timestamp. Video 01 starts at the walking section, 25 seconds in.
+This is an initial cue, not a seek on every visibility change: pause/resume keeps
+the viewer's current position.
 
 The official [YouTube IFrame API](https://developers.google.com/youtube/iframe_api_reference)
 loads only after at least half the featured player enters the viewport. Playback
@@ -223,8 +227,7 @@ Content reviewed with Antonello on 23 December 2026:
   are loaded from YouTube's image CDN. Video 01 (`PCnUUzM1OaU`) now plays inline
   with visibility-gated muted autoplay, as requested by the owner; the other
   three previews link to YouTube. No external font or site analytics is loaded.
-  Team demonstrations are attributed to Generative Bionics, not presented as
-  individual achievements.
+  The videos retain their Generative Bionics credits.
 - The owner supplied the portrait. The local derivative is metadata-stripped.
   The CFD illustration is from the owner's
   [thesis research figure](https://github.com/antonellopaolino/paolino-phd-thesis/blob/main/chapters/contributions/cfd-sim-and-wind-tunnel-exp/images/robot-press-iso-crop.png).

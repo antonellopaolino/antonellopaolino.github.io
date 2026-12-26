@@ -118,7 +118,7 @@ test('navigation, reduced motion, and CV remain usable without JavaScript', asyn
   await expect(page.getByRole('group', { name: 'Profile links' })).toBeVisible();
   await expect(page.locator('.video-featured iframe')).toHaveCount(0);
   await expect(page.locator('.video-featured').getByRole('link', { name: 'Watch on YouTube' }))
-    .toHaveAttribute('href', 'https://www.youtube.com/watch?v=PCnUUzM1OaU');
+    .toHaveAttribute('href', 'https://www.youtube.com/watch?v=PCnUUzM1OaU&t=25s');
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Publications' }).click();
@@ -146,6 +146,7 @@ test('featured video loads only when visible, starts muted inline, and respects 
   expect(source.pathname).toBe('/embed/PCnUUzM1OaU');
   expect(source.searchParams.get('origin')).toBe('http://127.0.0.1:4175');
   expect(source.searchParams.get('enablejsapi')).toBe('1');
+  expect(source.searchParams.get('start')).toBe('25');
   await expect(iframe).toHaveAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
   await expect(iframe).toHaveAttribute('allow', /autoplay/);
   await expect.poll(() => page.evaluate(() => window.testVideoPlayers[0].state)).toBe(1);

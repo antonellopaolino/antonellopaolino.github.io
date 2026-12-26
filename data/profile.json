@@ -40,6 +40,7 @@
   "videos": [
     {
       "id": "PCnUUzM1OaU",
+      "startSeconds": 25,
       "title": "One base. Walking, running, simulation.",
       "label": "GENE.01 / Digital twin & locomotion",
       "description": "A shared robot platform across simulation, walking, and running."

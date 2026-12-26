@@ -5,6 +5,11 @@ import path from 'node:path';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const output = path.join(root, 'dist');
 const p = JSON.parse(await readFile(path.join(root, 'data', 'profile.json'), 'utf8'));
+for (const video of p.videos) {
+  if (video.startSeconds !== undefined && (!Number.isSafeInteger(video.startSeconds) || video.startSeconds < 0)) {
+    throw new Error(`Video ${video.id} needs a non-negative integer startSeconds.`);
+  }
+}
 for (const figure of p.thesis.figures) {
   if (figure.animation && (!Number.isFinite(figure.animationDuration) || figure.animationDuration <= 0)) {
     throw new Error(`Figure ${figure.number} needs a positive animationDuration in seconds.`);
@@ -30,9 +35,9 @@ const profileIcons = {
   'Google Scholar': 'scholar.svg',
   LinkedIn: 'linkedin.svg',
 };
-const sectionHeading = (number, label, title, aside = '') => `
+const sectionHeading = (label, title, aside = '') => `
   <div class="section-heading">
-    <div><p class="eyebrow">${number} / ${label}</p><h2>${title}</h2></div>
+    <div><p class="eyebrow">${escape(label)}</p><h2>${title}</h2></div>
     ${aside}
   </div>`;
 
@@ -79,12 +84,13 @@ function publicationList(cv = false, publications = selectedPublications) {
 function videoCard(video, index) {
   const featured = index === 0;
   const number = String(index + 1).padStart(2, '0');
-  const url = `https://www.youtube.com/watch?v=${video.id}`;
+  const startSeconds = video.startSeconds ?? 0;
+  const url = `https://www.youtube.com/watch?v=${video.id}${startSeconds ? `&t=${startSeconds}s` : ''}`;
   const thumbnail = `https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`;
   return `
     <article class="video-card ${featured ? 'video-featured' : 'video-compact'}">
       ${featured ? `
-        <div class="featured-video" data-video-id="${escape(video.id)}" data-video-title="${escape(video.title)}">
+        <div class="featured-video" data-video-id="${escape(video.id)}" data-video-title="${escape(video.title)}" data-start-seconds="${startSeconds}">
           <img src="${escape(thumbnail)}" alt="" width="480" height="360" loading="lazy" referrerpolicy="no-referrer">
         </div>` : `
         <a class="video-poster" href="${escape(url)}" aria-label="Watch ${escape(video.title)} on YouTube">
@@ -163,17 +169,12 @@ const home = `${head(`${p.name} | Humanoid Locomotion & Robotics`, '/', 'site.cs
       </div>
       <figure class="portrait">
         <div class="portrait-frame"><img src="/assets/portrait.jpg" alt="Antonello Paolino" width="376" height="445" fetchpriority="high"></div>
-        <figcaption><span>From aerial humanoids<br>to learning-based locomotion.</span><span class="portrait-mark" aria-hidden="true">AP / 01</span></figcaption>
+        <figcaption>From aerial humanoids<br>to learning-based locomotion.</figcaption>
       </figure>
     </section>
-    <section class="focus-strip" aria-label="Research and engineering focus">
-      <div class="container focus-grid">${p.focus.map((item) => `
-        <article><span class="index">${item.number}</span><h2>${escape(item.title)}</h2><p>${escape(item.text)}</p>${tags(item.tags)}</article>`).join('')}
-      </div>
-    </section>
     <section id="work" class="section container" aria-labelledby="work-title">
-      ${sectionHeading('01', 'Selected work', '<span id="work-title">Learning in simulation.<br>Moving in the real world.</span>')}
-      <div class="work-intro"><p>Since January 2026, I have been part of the locomotion team at ${link(p.organizationUrl, p.organization)}, led by ${link('https://giulioromualdi.github.io/', 'Giulio Romualdi')}. I contribute to the motion-transfer algorithms, AMP walking policies, and simulation tools behind our robots.</p><p class="attribution">These are team demonstrations. My direct contribution was developing locomotion policies; the results reflect the work of the wider Generative Bionics team.</p></div>
+      ${sectionHeading('CURRENT WORK / HUMANOID LOCOMOTION', '<span id="work-title">Learning in simulation.<br>Moving in the real world.</span>')}
+      <div class="work-intro"><p>I contribute to the motion-transfer algorithms, AMP walking policies, and simulation tools behind our robots. The results we achieved have been disclosed with public demos on the humanoid robot GENE.01</p></div>
       <div class="video-grid">
         ${videoCard(p.videos[0], 0)}
         <div class="video-side-list">${p.videos.slice(1).map((video, index) => videoCard(video, index + 1)).join('')}</div>
@@ -182,7 +183,7 @@ const home = `${head(`${p.name} | Humanoid Locomotion & Robotics`, '/', 'site.cs
     <section id="research" class="research-section" aria-labelledby="research-title">
       <div class="container research-grid">
         <div class="research-copy">
-          <p class="eyebrow">02 / Doctoral research</p>
+          <p class="eyebrow">DOCTORAL RESEARCH / AERIAL HUMANOID ROBOTICS</p>
           <h2 id="research-title">Before the first step,<br>there was flight.</h2>
           <p>${escape(p.thesis.description)}</p>
           <p>At Stanford, with Prof. Gianluca Iaccarino, I investigated MLP, CNN, and graph neural network models for surface aerodynamic prediction on iRonCub3, including structured surface mappings for CNNs.</p>
@@ -211,7 +212,7 @@ const home = `${head(`${p.name} | Humanoid Locomotion & Robotics`, '/', 'site.cs
       </div>
     </section>
     <section id="experience" class="section container" aria-labelledby="experience-title">
-      ${sectionHeading('03', 'Experience & education', '<span id="experience-title">A journey through aerospace and robotics.</span>', link('/curriculum/', 'Full experience \u2197', 'text-link'))}
+      ${sectionHeading('EXPERIENCE & EDUCATION', '<span id="experience-title">A journey through aerospace and robotics.</span>', link('/curriculum/', 'Full experience \u2197', 'text-link'))}
       <div class="experience-layout">
         <div class="timeline">${p.experience.map((item) => `
           <article class="timeline-entry">
@@ -227,13 +228,13 @@ const home = `${head(`${p.name} | Humanoid Locomotion & Robotics`, '/', 'site.cs
     </section>
     <section id="publications" class="publications-section" aria-labelledby="publications-title">
       <div class="container section">
-        ${sectionHeading('04', 'Publications', '<span id="publications-title">Research, in writing.</span>', link('/publications/', 'All publications \u2197', 'text-link'))}
+        ${sectionHeading('PUBLICATIONS', '<span id="publications-title">Research, in writing.</span>', link('/publications/', 'All publications \u2197', 'text-link'))}
         <p class="section-intro">Selected journal and conference publications, plus the iRonCub 3 preprint.</p>
         ${publicationList()}
       </div>
     </section>
     <section class="section container skills-section" aria-labelledby="skills-title">
-      <div><p class="eyebrow">05 / Toolkit</p><h2 id="skills-title">Across learning,<br>physics, and code.</h2></div>
+      <div><p class="eyebrow">MY TOOLKIT</p><h2 id="skills-title">Across learning,<br>physics, and code.</h2></div>
       <dl class="skills">${p.skills.map((item) => `<div><dt>${escape(item.category)}</dt><dd>${escape(item.items)}</dd></div>`).join('')}</dl>
     </section>
   </main>
